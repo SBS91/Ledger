@@ -72,7 +72,9 @@
       flex-shrink: 0;
     }
     .icon-btn.active { border-color: var(--accent); background: rgba(99, 102, 241, 0.25); }
-    .icon-btn:active { opacity: 0.7; }
+        .icon-btn:active { opacity: 0.7; }
+    .icon-btn.syncing { animation: spinSync 0.9s linear infinite; opacity: 0.75; }
+    @keyframes spinSync { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .month-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; white-space: nowrap; }
     .today-pill {
       padding: 5px 10px;
@@ -836,6 +838,7 @@
       'use strict';
 
       var CFG_KEY = 'ledger_gh_pages_cfg_v1';
+      var CACHE_KEY = 'ledger_gh_pages_cache_v1';
       var CAT_COLORS = [
         '#f43f5e', '#3b82f6', '#a855f7', '#f59e0b',
         '#10b981', '#ec4899', '#06b6d4', '#84cc16', '#94a3b8'
@@ -844,6 +847,8 @@
       var state = {
         apiUrl: '',
         token: '',
+        version: '',
+        isSyncing: false,
         data: null,
         activeTab: 'home',
         setupOpen: false,
@@ -930,7 +935,38 @@
         state.apiUrl = '';
         state.token = '';
         state.data = null;
-        try { localStorage.removeItem(CFG_KEY); } catch (err) {}
+        try {
+          localStorage.removeItem(CFG_KEY);
+          localStorage.removeItem(CACHE_KEY);
+        } catch (err) {}
+      }
+
+      function loadCachedEntry() {
+        try {
+          var raw = localStorage.getItem(CACHE_KEY);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.data && parsed.data.today) return parsed;
+          if (parsed && parsed.today) return { version: '', data: parsed };
+          return null;
+        } catch (err) { return null; }
+      }
+
+      function saveCachedEntry(version, dataObj) {
+        state.version = version || state.version || '';
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ version: state.version, data: dataObj }));
+        } catch (err) {}
+      }
+
+      function setSyncing(on) {
+        state.isSyncing = !!on;
+        var btn = document.getElementById('btnRefresh');
+        if (btn) btn.classList.toggle('syncing', state.isSyncing);
+        document.querySelectorAll('.del-btn').forEach(function (b) {
+          b.disabled = state.isSyncing;
+          b.style.opacity = state.isSyncing ? '0.4' : '1';
+        });
       }
 
       function updateHeader() {
@@ -970,9 +1006,12 @@
         switchTab(state.activeTab);
       }
 
-      function apiGet() {
+      function apiGet(sinceVersion, force) {
         var sep = state.apiUrl.indexOf('?') === -1 ? '?' : '&';
-        var url = state.apiUrl + sep + 'token=' + encodeURIComponent(state.token) + '&_t=' + Date.now();
+        var url = state.apiUrl + sep + 'token=' + encodeURIComponent(state.token)
+          + (sinceVersion ? '&since=' + encodeURIComponent(sinceVersion) : '')
+          + (force ? '&force=1' : '')
+          + '&_t=' + Date.now();
         return fetch(url, { method: 'GET', redirect: 'follow' }).then(function (r) { return r.json(); });
       }
 
@@ -986,34 +1025,79 @@
         }).then(function (r) { return r.json(); });
       }
 
-      function loadData() {
+      function applyDataToUI(version, newData, isInitial) {
+        var prevJson = state.data ? JSON.stringify(state.data) : '';
+        var nextJson = JSON.stringify(newData);
+        var changed = prevJson !== nextJson;
+        state.data = newData;
+        saveCachedEntry(version, newData);
+
+        if (!state.selectedDate) {
+          state.selectedDate = newData.today;
+          var p = newData.today.split('-').map(Number);
+          state.viewYear = p[0];
+          state.viewMonth = p[1];
+        }
+        document.getElementById('loadingBox').classList.add('hidden');
+        document.getElementById('footerStack').classList.remove('hidden');
+        if (isInitial) {
+          syncBudgetEditorValues();
+          switchTab(state.activeTab);
+        } else if (changed) {
+          syncBudgetEditorValues();
+          renderAll();
+        }
+        return changed;
+      }
+
+      function loadData(isManualRefresh) {
         if (!state.apiUrl || !state.token) {
           openSetupView();
           return;
         }
         state.setupOpen = false;
         document.getElementById('setupView').classList.add('hidden');
-        document.getElementById('loadingBox').classList.remove('hidden');
-        document.getElementById('loadingBox').textContent = '가계부 데이터를 불러오는 중입니다...';
 
-        apiGet()
+        // 1) 로컬 캐시가 있으면 0초 만에 즉시 화면 표시
+        var hadData = !!state.data;
+        if (!hadData) {
+          var cached = loadCachedEntry();
+          if (cached && cached.data) {
+            state.version = cached.version || '';
+            applyDataToUI(state.version, cached.data, true);
+            hadData = true;
+          } else {
+            document.getElementById('loadingBox').classList.remove('hidden');
+            document.getElementById('loadingBox').textContent = '가계부 데이터를 불러오는 중입니다...';
+          }
+        }
+
+        // 2) 백그라운드에서 수정시간(version) 비교 (변경 없으면 시트 미조회 즉시 종료)
+        setSyncing(true);
+        apiGet(hadData ? state.version : '', !!isManualRefresh)
           .then(function (res) {
+            setSyncing(false);
             if (!res || !res.ok) throw new Error((res && res.error) || '연결에 실패했습니다.');
-            state.data = res.data;
-            if (!state.selectedDate) {
-              state.selectedDate = res.data.today;
-              var p = res.data.today.split('-').map(Number);
-              state.viewYear = p[0];
-              state.viewMonth = p[1];
+            if (res.unchanged) {
+              if (res.version) state.version = res.version;
+              if (isManualRefresh) showToast('이미 최신 상태입니다.');
+              return;
             }
-            document.getElementById('loadingBox').classList.add('hidden');
-            document.getElementById('footerStack').classList.remove('hidden');
-            syncBudgetEditorValues();
-            switchTab(state.activeTab);
+            var changed = applyDataToUI(res.version || '', res.data, !hadData);
+            if (isManualRefresh) {
+              showToast(changed ? '최신 내역으로 업데이트했습니다.' : '이미 최신 상태입니다.');
+            } else if (hadData && changed) {
+              showToast('시트 변경사항을 반영했습니다.');
+            }
           })
           .catch(function (err) {
-            showToast('연결 오류: ' + err.message);
-            openSetupView();
+            setSyncing(false);
+            if (!hadData) {
+              showToast('연결 오류: ' + err.message);
+              openSetupView();
+            } else {
+              showToast('오프라인 캐시 표시 중 (동기화 실패)');
+            }
           });
       }
 
@@ -1150,7 +1234,7 @@
             '</div>' +
             '<div class="tx-right">' +
               '<span class="tx-amt num ' + colorCls + '">' + sign + fmt(t.amount) + '</span>' +
-              '<button type="button" class="del-btn" data-del-type="' + t.type + '" data-del-row="' + t.rowNum + '">삭제</button>' +
+              '<button type="button" class="del-btn" ' + (state.isSyncing ? 'disabled style="opacity:0.4" ' : '') + 'data-del-type="' + t.type + '" data-del-row="' + t.rowNum + '" data-del-date="' + t.date + '" data-del-amt="' + t.amount + '" data-del-cat="' + escapeHtml(t.category || '') + '">삭제</button>' +
             '</div>';
           wrap.appendChild(row);
         });
@@ -1556,7 +1640,7 @@
         state.viewMonth = p[1];
         renderAll();
       });
-      document.getElementById('btnRefresh').addEventListener('click', loadData);
+      document.getElementById('btnRefresh').addEventListener('click', function () { loadData(true); });
 
       document.querySelectorAll('.nav-btn').forEach(function (btn) {
         btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
@@ -1585,16 +1669,27 @@
 
       document.getElementById('dayDetailList').addEventListener('click', function (e) {
         var btn = e.target.closest('button[data-del-row]');
-        if (!btn) return;
+        if (!btn || state.isSyncing) return;
         var type = btn.dataset.delType;
         var rowNum = Number(btn.dataset.delRow);
         btn.disabled = true;
         btn.textContent = '...';
-        apiPost({ action: 'delete', type: type, rowNum: rowNum })
+        apiPost({
+          action: 'delete',
+          type: type,
+          rowNum: rowNum,
+          expectedDate: btn.dataset.delDate || '',
+          expectedAmount: Number(btn.dataset.delAmt) || 0,
+          expectedCategory: btn.dataset.delCat || ''
+        })
           .then(function (res) {
+            if (res && res.conflict && res.data) {
+              applyDataToUI(res.version || '', res.data, false);
+              showToast('다른 기기 변경 감지: 삭제 취소 후 최신화됨');
+              return;
+            }
             if (!res || !res.ok) throw new Error((res && res.error) || '삭제 실패');
-            state.data = res.data;
-            renderAll();
+            applyDataToUI(res.version || '', res.data, false);
             showToast('내역을 삭제했습니다.');
           })
           .catch(function (err) {
@@ -1656,6 +1751,7 @@
           .then(function (res) {
             if (!res || !res.ok) throw new Error((res && res.error) || '저장 실패');
             state.data = res.data;
+            saveCachedEntry(res.version || '', res.data);
             syncBudgetEditorValues();
             renderBudgetTab();
             btn.disabled = false;
@@ -1723,6 +1819,7 @@
           .then(function (res) {
             if (!res || !res.ok) throw new Error((res && res.error) || '저장 실패');
             state.data = res.data;
+            saveCachedEntry(res.version || '', res.data);
             state.selectedDate = payload.date;
             var p = payload.date.split('-').map(Number);
             state.viewYear = p[0];
