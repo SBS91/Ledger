@@ -7,11 +7,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="나의 가계부" />
   <meta name="theme-color" content="#0b0d12" />
-  <title>가계부</title>
-
   <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
   <link rel="icon" type="image/png" href="./icon.png" />
-  
+  <title>가계부</title>
   <style>
     :root {
       --bg: #0b0d12;
@@ -39,20 +37,21 @@
     }
     .num { font-variant-numeric: tabular-nums; }
 
-    /* Top Header */
+    /* Top Header — 상단 여유 패딩 확보 */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 13, 18, 0.94);
+      background: rgba(11, 13, 18, 0.95);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+      padding: calc(env(safe-area-inset-top, 0px) + 20px) 14px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      min-height: 64px;
     }
-    .month-nav { display: flex; align-items: center; gap: 8px; }
+    .month-nav { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .icon-btn {
       width: 34px;
       height: 34px;
@@ -65,9 +64,11 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      flex-shrink: 0;
     }
+    .icon-btn.active { border-color: var(--accent); background: rgba(99, 102, 241, 0.25); }
     .icon-btn:active { opacity: 0.7; }
-    .month-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    .month-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; white-space: nowrap; }
     .today-pill {
       padding: 5px 10px;
       border-radius: 999px;
@@ -82,7 +83,7 @@
     main {
       max-width: 520px;
       margin: 0 auto;
-      padding: 10px 10px calc(env(safe-area-inset-bottom, 0px) + 132px);
+      padding: 12px 10px calc(env(safe-area-inset-bottom, 0px) + 136px);
     }
 
     /* Setup Screen */
@@ -90,10 +91,16 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 20px 16px;
-      margin-top: 24px;
+      padding: 18px 16px;
+      margin-top: 12px;
     }
-    .setup-title { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
+    .setup-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .setup-title { font-size: 17px; font-weight: 700; margin: 0; }
     .setup-sub { font-size: 12px; color: var(--muted); margin: 0 0 16px; }
 
     /* Summary Card */
@@ -127,7 +134,7 @@
       font-size: 12px;
     }
     .budget-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
     .budget-nums { color: var(--muted); font-size: 12px; }
     .budget-rem { font-weight: 700; margin-left: 6px; }
 
@@ -199,7 +206,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 12px;
+      padding: 14px 12px;
       margin-bottom: 12px;
     }
     .section-head {
@@ -243,11 +250,129 @@
       cursor: pointer;
     }
 
+    /* Charts (SVG Line & Donut) */
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+    .svg-box { width: 100%; overflow: visible; }
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 0 12px;
+    }
+
     /* Bars */
     .bar-row { margin-bottom: 12px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
-    .bar-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 5px; }
+    .bar-track { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; }
+
+    /* Trend Compact Rows */
+    .trend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .trend-row:first-child { border-top: 0; padding-top: 2px; }
+
+    /* Budget Tab Sliders & +/- Controls */
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .seg-btn {
+      height: 36px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--accent); color: #fff; }
+    .budget-ctrl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 14px;
+      margin-bottom: 12px;
+    }
+    .budget-ctrl-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .budget-big-val { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .step-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .step-btn:active { background: var(--accent); border-color: var(--accent); }
+    input[type="range"].budget-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      outline: none;
+    }
+    input[type="range"].budget-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+    input[type="range"].budget-slider.living::-webkit-slider-thumb { border-color: var(--red); }
+    input[type="range"].budget-slider.fixed::-webkit-slider-thumb { border-color: var(--purple); }
+    .budget-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
 
     /* Bottom Action Bar */
     .action-dock {
@@ -277,7 +402,7 @@
     .btn-income { background: #1e3a8a; color: #dbeafe; }
     .btn-expense { background: #881337; color: #ffe4e6; }
 
-    /* Bottom Nav */
+    /* Bottom Nav (4 Tabs) */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -289,7 +414,7 @@
       border-top: 1px solid var(--border);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
-    .nav-inner { max-width: 520px; margin: 0 auto; height: 54px; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .nav-inner { max-width: 520px; margin: 0 auto; height: 54px; display: grid; grid-template-columns: repeat(4, 1fr); }
     .nav-btn {
       background: transparent;
       border: 0;
@@ -384,7 +509,7 @@
     .loading { text-align: center; padding: 48px 0; color: var(--muted); font-size: 13px; }
     .toast {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 60px);
+      top: calc(env(safe-area-inset-top, 0px) + 74px);
       left: 50%;
       transform: translateX(-50%);
       z-index: 60;
@@ -416,11 +541,14 @@
   </header>
 
   <main>
-    <!-- Initial Connection Setup (stored only in this device's localStorage) -->
+    <!-- Connection Settings View -->
     <section id="setupView" class="hidden">
       <div class="setup-card">
-        <h2 class="setup-title">가계부 시트 연결</h2>
-        <p class="setup-sub">최초 1회만 입력하면 현재 기기에 안전하게 저장됩니다. (GitHub 코드에는 주소와 비밀번호가 저장되지 않습니다.)</p>
+        <div class="setup-head">
+          <h2 class="setup-title">가계부 시트 연결</h2>
+          <button type="button" class="icon-btn hidden" id="btnCloseSetup" title="닫기">✕</button>
+        </div>
+        <p class="setup-sub">최초 1회만 입력하면 현재 기기에 저장됩니다. (GitHub 코드에는 주소와 비밀번호가 저장되지 않습니다.)</p>
         <form id="setupForm">
           <div class="field">
             <label for="sApiUrl">Apps Script 웹 앱 URL</label>
@@ -489,30 +617,108 @@
       </div>
     </section>
 
-    <!-- TAB 2: TRENDS -->
+    <!-- TAB 2: TRENDS (6-Month Line Chart) -->
     <section id="tab-trends" class="hidden">
       <div class="section-card">
         <div class="section-head">
-          <div class="section-title">최근 6개월 추세</div>
+          <div class="section-title">최근 6개월 추세 그래프</div>
+          <div class="section-sub num" id="trendRangeText"></div>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="dot" style="background:var(--blue)"></span>수입</span>
+          <span class="legend-item"><span class="dot" style="background:var(--red)"></span>생활비</span>
+          <span class="legend-item"><span class="dot" style="background:var(--purple)"></span>고정비</span>
+        </div>
+        <div id="trendChartWrap"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title">월별 상세 내역</div>
           <div class="section-sub">수입 · 생활비 · 고정비</div>
         </div>
         <div id="trendList"></div>
       </div>
     </section>
 
-    <!-- TAB 3: CATEGORIES -->
+    <!-- TAB 3: CATEGORIES (6-Month Donut Chart + List) -->
     <section id="tab-categories" class="hidden">
       <div class="section-card">
         <div class="section-head">
-          <div class="section-title" id="catMonthTitle">당월 카테고리별 지출</div>
+          <div class="section-title">최근 6개월 카테고리 비중</div>
+          <div class="section-sub num" id="catRangeText"></div>
+        </div>
+        <div class="donut-wrap" id="catDonutWrap"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title">카테고리별 지출 순위</div>
           <div class="section-sub num" id="catTotalText">₩0</div>
         </div>
         <div id="catList"></div>
       </div>
     </section>
+
+    <!-- TAB 4: BUDGET SETTINGS -->
+    <section id="tab-budget" class="hidden">
+      <div class="seg-toggle">
+        <button type="button" class="seg-btn active" data-bscope="month" id="btnScopeMonth">이번 달 예산</button>
+        <button type="button" class="seg-btn" data-bscope="default" id="btnScopeDefault">기본 월 예산</button>
+      </div>
+
+      <div class="section-card" style="padding:10px 12px;">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:12px; color:var(--muted); font-weight:600;">증가/감소 버튼 단위</span>
+          <div class="chips" style="margin-top:0;" id="stepUnitChips">
+            <button type="button" class="chip" data-step="10000">1만</button>
+            <button type="button" class="chip active" data-step="50000">5만</button>
+            <button type="button" class="chip" data-step="100000">10만</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Living Budget Control -->
+      <div class="budget-ctrl-card">
+        <div class="budget-ctrl-top">
+          <span class="budget-name" style="font-size:14px;"><span class="dot" style="background:var(--red)"></span>생활비 예산</span>
+          <span class="budget-big-val c-red num" id="editLivingVal">₩0</span>
+        </div>
+        <div class="slider-row">
+          <button type="button" class="step-btn" id="btnLivingMinus">−</button>
+          <input type="range" class="budget-slider living" id="sliderLiving" min="0" max="3000000" step="10000" value="0" />
+          <button type="button" class="step-btn" id="btnLivingPlus">＋</button>
+        </div>
+        <div class="budget-meta num">
+          <span>₩0</span>
+          <span id="livingCurSpendHint">당월 지출 ₩0</span>
+          <span id="livingMaxLabel">₩3,000,000</span>
+        </div>
+      </div>
+
+      <!-- Fixed Budget Control -->
+      <div class="budget-ctrl-card">
+        <div class="budget-ctrl-top">
+          <span class="budget-name" style="font-size:14px;"><span class="dot" style="background:var(--purple)"></span>고정비 예산</span>
+          <span class="budget-big-val c-purple num" id="editFixedVal">₩0</span>
+        </div>
+        <div class="slider-row">
+          <button type="button" class="step-btn" id="btnFixedMinus">−</button>
+          <input type="range" class="budget-slider fixed" id="sliderFixed" min="0" max="3000000" step="10000" value="0" />
+          <button type="button" class="step-btn" id="btnFixedPlus">＋</button>
+        </div>
+        <div class="budget-meta num">
+          <span>₩0</span>
+          <span id="fixedCurSpendHint">당월 고정비 ₩0</span>
+          <span id="fixedMaxLabel">₩3,000,000</span>
+        </div>
+      </div>
+
+      <button type="button" class="submit-btn" id="btnSaveBudget">예산 저장하기</button>
+    </section>
   </main>
 
-  <!-- Quick Add Action Bar -->
+  <!-- Quick Add Action Bar (Home Tab Only) -->
   <div class="action-dock hidden" id="actionDock">
     <div class="action-pair">
       <button class="action-btn btn-income" id="btnOpenIncome" type="button">＋ 수입</button>
@@ -520,7 +726,7 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
+  <!-- Bottom Navigation (4 Tabs) -->
   <nav class="bottom-nav hidden" id="bottomNav">
     <div class="nav-inner">
       <button class="nav-btn active" data-tab="home" type="button">
@@ -534,6 +740,10 @@
       <button class="nav-btn" data-tab="categories" type="button">
         <span class="nav-icon">📊</span>
         <span>카테고리</span>
+      </button>
+      <button class="nav-btn" data-tab="budget" type="button">
+        <span class="nav-icon">💰</span>
+        <span>예산</span>
       </button>
     </div>
   </nav>
@@ -585,22 +795,37 @@
       'use strict';
 
       var CFG_KEY = 'ledger_gh_pages_cfg_v1';
+      var CAT_COLORS = [
+        '#f43f5e', '#3b82f6', '#a855f7', '#f59e0b',
+        '#10b981', '#ec4899', '#06b6d4', '#84cc16', '#94a3b8'
+      ];
+
       var state = {
         apiUrl: '',
         token: '',
         data: null,
         activeTab: 'home',
+        setupOpen: false,
         viewYear: new Date().getFullYear(),
         viewMonth: new Date().getMonth() + 1,
         selectedDate: '',
         modalType: 'expense',
-        modalCategory: ''
+        modalCategory: '',
+        budgetScope: 'month',
+        budgetStep: 50000,
+        editLiving: 0,
+        editFixed: 0
       };
 
       function pad(n) { return n < 10 ? '0' + n : '' + n; }
       function ymKey(y, m) { return y + '-' + pad(m); }
       function fmt(n) { return (Number(n) || 0).toLocaleString('ko-KR'); }
       function fmtW(n) { return (n < 0 ? '-₩' : '₩') + fmt(Math.abs(n)); }
+      function fmtShort(n) {
+        var abs = Math.abs(n);
+        if (abs >= 10000) return (abs / 10000).toFixed(abs >= 100000 ? 0 : 1).replace(/\.0$/, '') + '만';
+        return fmt(abs);
+      }
 
       function showToast(msg) {
         var el = document.getElementById('toast');
@@ -614,6 +839,23 @@
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;');
+      }
+
+      function getRecent6Months() {
+        var baseStr = (state.data && state.data.today) || (state.viewYear + '-' + pad(state.viewMonth) + '-01');
+        var p = baseStr.split('-').map(Number);
+        var arr = [];
+        for (var i = 5; i >= 0; i--) {
+          var d = new Date(p[0], p[1] - 1 - i, 1);
+          arr.push({
+            ym: ymKey(d.getFullYear(), d.getMonth() + 1),
+            label: (d.getMonth() + 1) + '월',
+            inc: 0,
+            living: 0,
+            fixed: 0
+          });
+        }
+        return arr;
       }
 
       function loadConfig() {
@@ -638,20 +880,51 @@
       function clearConfig() {
         state.apiUrl = '';
         state.token = '';
+        state.data = null;
         try { localStorage.removeItem(CFG_KEY); } catch (err) {}
       }
 
-      function showSetupView() {
+      function updateHeader() {
+        var isHome = state.activeTab === 'home' && !state.setupOpen;
+        document.getElementById('btnPrevMonth').classList.toggle('hidden', !isHome);
+        document.getElementById('btnNextMonth').classList.toggle('hidden', !isHome);
+        document.getElementById('btnToday').classList.toggle('hidden', !isHome);
+        document.getElementById('btnSettings').classList.toggle('active', state.setupOpen);
+
+        var titleEl = document.getElementById('monthTitle');
+        if (state.setupOpen) {
+          titleEl.textContent = '연결 설정';
+        } else if (state.activeTab === 'home') {
+          titleEl.textContent = state.viewMonth + '월 ' + state.viewYear;
+        } else if (state.activeTab === 'trends') {
+          titleEl.textContent = '추세 (최근 6개월)';
+        } else if (state.activeTab === 'categories') {
+          titleEl.textContent = '카테고리 (최근 6개월)';
+        } else if (state.activeTab === 'budget') {
+          titleEl.textContent = '예산 설정';
+        }
+      }
+
+      function openSetupView() {
+        state.setupOpen = true;
         document.getElementById('setupView').classList.remove('hidden');
         document.getElementById('loadingBox').classList.add('hidden');
-        document.getElementById('tab-home').classList.add('hidden');
-        document.getElementById('tab-trends').classList.add('hidden');
-        document.getElementById('tab-categories').classList.add('hidden');
+        ['home', 'trends', 'categories', 'budget'].forEach(function (t) {
+          document.getElementById('tab-' + t).classList.add('hidden');
+        });
         document.getElementById('actionDock').classList.add('hidden');
-        document.getElementById('bottomNav').classList.add('hidden');
         document.getElementById('sApiUrl').value = state.apiUrl;
         document.getElementById('sToken').value = state.token;
         document.getElementById('btnResetConfig').classList.toggle('hidden', !state.apiUrl);
+        document.getElementById('btnCloseSetup').classList.toggle('hidden', !state.data);
+        updateHeader();
+      }
+
+      function closeSetupView() {
+        if (!state.data) return;
+        state.setupOpen = false;
+        document.getElementById('setupView').classList.add('hidden');
+        switchTab(state.activeTab);
       }
 
       function apiGet() {
@@ -672,18 +945,17 @@
 
       function loadData() {
         if (!state.apiUrl || !state.token) {
-          showSetupView();
+          openSetupView();
           return;
         }
+        state.setupOpen = false;
         document.getElementById('setupView').classList.add('hidden');
         document.getElementById('loadingBox').classList.remove('hidden');
         document.getElementById('loadingBox').textContent = '가계부 데이터를 불러오는 중입니다...';
 
         apiGet()
           .then(function (res) {
-            if (!res || !res.ok) {
-              throw new Error((res && res.error) || '연결에 실패했습니다.');
-            }
+            if (!res || !res.ok) throw new Error((res && res.error) || '연결에 실패했습니다.');
             state.data = res.data;
             if (!state.selectedDate) {
               state.selectedDate = res.data.today;
@@ -693,32 +965,38 @@
             }
             document.getElementById('loadingBox').classList.add('hidden');
             document.getElementById('bottomNav').classList.remove('hidden');
+            syncBudgetEditorValues();
             switchTab(state.activeTab);
           })
           .catch(function (err) {
             showToast('연결 오류: ' + err.message);
-            showSetupView();
+            openSetupView();
           });
       }
 
       function switchTab(tab) {
         state.activeTab = tab;
-        ['home', 'trends', 'categories'].forEach(function (t) {
+        state.setupOpen = false;
+        document.getElementById('setupView').classList.add('hidden');
+        ['home', 'trends', 'categories', 'budget'].forEach(function (t) {
           document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         });
         document.getElementById('actionDock').classList.toggle('hidden', tab !== 'home');
         document.querySelectorAll('.nav-btn').forEach(function (btn) {
           btn.classList.toggle('active', btn.dataset.tab === tab);
         });
+        if (tab === 'budget') syncBudgetEditorValues();
+        updateHeader();
         renderAll();
       }
 
       function renderAll() {
-        if (!state.data) return;
-        document.getElementById('monthTitle').textContent = state.viewMonth + '월 ' + state.viewYear;
+        if (!state.data || state.setupOpen) return;
+        updateHeader();
         if (state.activeTab === 'home') renderHome();
         else if (state.activeTab === 'trends') renderTrends();
         else if (state.activeTab === 'categories') renderCategories();
+        else if (state.activeTab === 'budget') renderBudgetTab();
       }
 
       function renderHome() {
@@ -834,13 +1112,9 @@
         });
       }
 
+      // TAB 2: 6-Month SVG Line Chart
       function renderTrends() {
-        var months = [];
-        var base = new Date(state.viewYear, state.viewMonth - 1, 1);
-        for (var i = 5; i >= 0; i--) {
-          var d = new Date(base.getFullYear(), base.getMonth() - i, 1);
-          months.push({ ym: ymKey(d.getFullYear(), d.getMonth() + 1), inc: 0, living: 0, fixed: 0 });
-        }
+        var months = getRecent6Months();
         state.data.transactions.forEach(function (t) {
           var ym = t.date.slice(0, 7);
           for (var j = 0; j < months.length; j++) {
@@ -853,37 +1127,83 @@
           }
         });
 
-        var maxVal = 1;
-        months.forEach(function (m) { maxVal = Math.max(maxVal, m.inc, m.living + m.fixed); });
+        document.getElementById('trendRangeText').textContent = months[0].ym + ' ~ ' + months[5].ym;
 
+        var maxVal = 100000;
+        months.forEach(function (m) {
+          maxVal = Math.max(maxVal, m.inc, m.living, m.fixed);
+        });
+        maxVal = Math.ceil(maxVal / 100000) * 100000;
+
+        var W = 340, H = 190;
+        var padL = 42, padR = 14, padT = 16, padB = 26;
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+
+        function xPos(idx) { return padL + (plotW * idx) / (months.length - 1); }
+        function yPos(val) { return padT + plotH - (val / maxVal) * plotH; }
+
+        var svg = '<svg class="svg-box" viewBox="0 0 ' + W + ' ' + H + '">';
+        // Horizontal gridlines (4 levels)
+        for (var g = 0; g <= 3; g++) {
+          var gv = (maxVal * g) / 3;
+          var gy = yPos(gv);
+          svg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="#262d3d" stroke-width="1" stroke-dasharray="' + (g === 0 ? '' : '3,3') + '" />';
+          svg += '<text x="' + (padL - 6) + '" y="' + (gy + 4) + '" text-anchor="end" fill="#64748b" font-size="10">' + fmtShort(gv) + '</text>';
+        }
+
+        // X-axis month labels
+        months.forEach(function (m, idx) {
+          svg += '<text x="' + xPos(idx) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="600">' + m.label + '</text>';
+        });
+
+        // 3 Line series
+        var series = [
+          { key: 'inc', color: '#3b82f6' },
+          { key: 'living', color: '#f43f5e' },
+          { key: 'fixed', color: '#a855f7' }
+        ];
+        series.forEach(function (s) {
+          var pts = months.map(function (m, idx) { return xPos(idx).toFixed(1) + ',' + yPos(m[s.key]).toFixed(1); }).join(' ');
+          svg += '<polyline fill="none" stroke="' + s.color + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + pts + '" />';
+          months.forEach(function (m, idx) {
+            svg += '<circle cx="' + xPos(idx).toFixed(1) + '" cy="' + yPos(m[s.key]).toFixed(1) + '" r="3.5" fill="' + s.color + '" stroke="#141821" stroke-width="1.5" />';
+          });
+        });
+        svg += '</svg>';
+        document.getElementById('trendChartWrap').innerHTML = svg;
+
+        // Monthly detail rows
         var wrap = document.getElementById('trendList');
         wrap.innerHTML = '';
         months.slice().reverse().forEach(function (m) {
-          var totalExp = m.living + m.fixed;
-          var expPct = Math.round((totalExp / maxVal) * 100);
-          var incPct = Math.round((m.inc / maxVal) * 100);
-          var div = document.createElement('div');
-          div.className = 'bar-row';
-          div.innerHTML =
-            '<div class="bar-head num">' +
-              '<strong>' + m.ym + '</strong>' +
-              '<span><span class="c-blue">+' + fmt(m.inc) + '</span> · <span class="c-red">-' + fmt(m.living) + '</span> · <span class="c-purple">고정 ' + fmt(m.fixed) + '</span></span>' +
-            '</div>' +
-            '<div class="bar-track" style="margin-bottom:4px;"><div class="bar-fill" style="width:' + incPct + '%;background:var(--blue)"></div></div>' +
-            '<div class="bar-track"><div class="bar-fill" style="width:' + expPct + '%;background:var(--red)"></div></div>';
-          wrap.appendChild(div);
+          var row = document.createElement('div');
+          row.className = 'trend-row num';
+          row.innerHTML =
+            '<strong>' + m.ym + '</strong>' +
+            '<span>' +
+              '<span class="c-blue">+' + fmt(m.inc) + '</span> · ' +
+              '<span class="c-red">-' + fmt(m.living) + '</span> · ' +
+              '<span class="c-purple">고정 ' + fmt(m.fixed) + '</span>' +
+            '</span>';
+          wrap.appendChild(row);
         });
       }
 
+      // TAB 3: 6-Month SVG Donut Chart + Category List
       function renderCategories() {
-        var ym = ymKey(state.viewYear, state.viewMonth);
-        document.getElementById('catMonthTitle').textContent = state.viewMonth + '월 카테고리별 지출';
+        var months = getRecent6Months();
+        var validYms = {};
+        months.forEach(function (m) { validYms[m.ym] = true; });
+        document.getElementById('catRangeText').textContent = months[0].ym + ' ~ ' + months[5].ym;
+
         var map = {};
         var total = 0;
         state.data.transactions.forEach(function (t) {
-          if (t.type !== 'expense' || t.date.slice(0, 7) !== ym) return;
+          if (t.type !== 'expense') return;
+          if (!validYms[t.date.slice(0, 7)]) return;
           var key = t.category || '미분류';
-          if (!map[key]) map[key] = { name: key, total: 0, count: 0, isFixed: t.budgetType === '고정비' };
+          if (!map[key]) map[key] = { name: key, total: 0, count: 0 };
           map[key].total += t.amount;
           map[key].count += 1;
           total += t.amount;
@@ -891,27 +1211,111 @@
 
         document.getElementById('catTotalText').textContent = fmtW(total);
         var list = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.total - a.total; });
-        var wrap = document.getElementById('catList');
-        if (list.length === 0) {
-          wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px 0;font-size:12px;">해당 월의 지출 내역이 없습니다.</div>';
+
+        var donutWrap = document.getElementById('catDonutWrap');
+        var listWrap = document.getElementById('catList');
+
+        if (list.length === 0 || total <= 0) {
+          donutWrap.innerHTML = '<div style="color:var(--muted);padding:24px 0;font-size:12px;">최근 6개월 지출 내역이 없습니다.</div>';
+          listWrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px 0;font-size:12px;">지출 내역이 없습니다.</div>';
           return;
         }
-        wrap.innerHTML = '';
+
+        // SVG Donut Chart
+        var R = 68, C = 2 * Math.PI * R;
+        var offset = 0;
+        var svg = '<svg width="190" height="190" viewBox="0 0 190 190">';
+        svg += '<circle cx="95" cy="95" r="' + R + '" fill="none" stroke="#1c2230" stroke-width="24" />';
+        list.forEach(function (c, idx) {
+          var color = CAT_COLORS[idx % CAT_COLORS.length];
+          c.color = color;
+          var frac = c.total / total;
+          var segLen = frac * C;
+          svg += '<circle cx="95" cy="95" r="' + R + '" fill="none" stroke="' + color + '" stroke-width="24" ' +
+            'stroke-dasharray="' + segLen.toFixed(2) + ' ' + C.toFixed(2) + '" ' +
+            'stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 95 95)" />';
+          offset += segLen;
+        });
+        svg += '<text x="95" y="90" text-anchor="middle" fill="#94a3b8" font-size="11">6개월 총 지출</text>';
+        svg += '<text x="95" y="109" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">' + fmtShort(total) + '원</text>';
+        svg += '</svg>';
+        donutWrap.innerHTML = svg;
+
+        // List below donut
+        listWrap.innerHTML = '';
         list.forEach(function (c) {
-          var pct = total > 0 ? ((c.total / total) * 100).toFixed(1) : '0.0';
-          var color = c.isFixed ? 'var(--purple)' : 'var(--red)';
+          var pct = ((c.total / total) * 100).toFixed(1);
           var div = document.createElement('div');
           div.className = 'bar-row';
           div.innerHTML =
             '<div class="bar-head num">' +
-              '<span><strong>' + escapeHtml(c.name) + '</strong> <span style="color:var(--muted)">(' + c.count + '건)</span></span>' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;">' +
+                '<span class="dot" style="background:' + c.color + '"></span>' +
+                '<strong>' + escapeHtml(c.name) + '</strong>' +
+                '<span style="color:var(--muted)">(' + c.count + '건)</span>' +
+              '</span>' +
               '<span><strong>' + fmtW(c.total) + '</strong> <span style="color:var(--muted)">' + pct + '%</span></span>' +
             '</div>' +
-            '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + color + '"></div></div>';
-          wrap.appendChild(div);
+            '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + c.color + '"></div></div>';
+          listWrap.appendChild(div);
         });
       }
 
+      // TAB 4: Budget Settings Tab
+      function getCurrentTodayYm() {
+        return (state.data && state.data.today) ? state.data.today.slice(0, 7) : ymKey(state.viewYear, state.viewMonth);
+      }
+
+      function syncBudgetEditorValues() {
+        if (!state.data) return;
+        var ym = getCurrentTodayYm();
+        document.getElementById('btnScopeMonth').textContent = '이번 달 (' + ym + ')';
+        if (state.budgetScope === 'default') {
+          state.editLiving = state.data.defaultLivingBudget || 0;
+          state.editFixed = state.data.defaultFixedBudget || 0;
+        } else {
+          var mb = state.data.monthlyBudgets[ym];
+          state.editLiving = mb ? mb.living : (state.data.defaultLivingBudget || 0);
+          state.editFixed = mb ? mb.fixed : (state.data.defaultFixedBudget || 0);
+        }
+      }
+
+      function renderBudgetTab() {
+        if (!state.data) return;
+        document.querySelectorAll('[data-bscope]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.bscope === state.budgetScope);
+        });
+        document.querySelectorAll('#stepUnitChips [data-step]').forEach(function (b) {
+          b.classList.toggle('active', Number(b.dataset.step) === state.budgetStep);
+        });
+
+        var ym = getCurrentTodayYm();
+        var curLiving = 0, curFixed = 0;
+        state.data.transactions.forEach(function (t) {
+          if (t.type !== 'expense' || t.date.slice(0, 7) !== ym) return;
+          if (t.budgetType === '고정비') curFixed += t.amount;
+          else curLiving += t.amount;
+        });
+
+        var livingMax = Math.max(3000000, Math.ceil((state.editLiving + 500000) / 500000) * 500000);
+        var fixedMax = Math.max(3000000, Math.ceil((state.editFixed + 500000) / 500000) * 500000);
+
+        var slL = document.getElementById('sliderLiving');
+        slL.max = livingMax;
+        slL.value = state.editLiving;
+        document.getElementById('editLivingVal').textContent = fmtW(state.editLiving);
+        document.getElementById('livingCurSpendHint').textContent = '이번 달 지출 ' + fmtW(curLiving);
+        document.getElementById('livingMaxLabel').textContent = fmtW(livingMax);
+
+        var slF = document.getElementById('sliderFixed');
+        slF.max = fixedMax;
+        slF.value = state.editFixed;
+        document.getElementById('editFixedVal').textContent = fmtW(state.editFixed);
+        document.getElementById('fixedCurSpendHint').textContent = '이번 달 고정비 ' + fmtW(curFixed);
+        document.getElementById('fixedMaxLabel').textContent = fmtW(fixedMax);
+      }
+
+      // Entry Modal Helpers
       function openModal(type) {
         if (!state.data) return;
         state.modalType = type;
@@ -959,7 +1363,7 @@
         }
       }
 
-      // Events
+      // ==================== EVENTS ====================
       document.getElementById('setupForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var url = document.getElementById('sApiUrl').value.trim();
@@ -970,10 +1374,14 @@
       });
       document.getElementById('btnResetConfig').addEventListener('click', function () {
         clearConfig();
-        showSetupView();
+        openSetupView();
         showToast('연결 정보를 초기화했습니다.');
       });
-      document.getElementById('btnSettings').addEventListener('click', showSetupView);
+      document.getElementById('btnSettings').addEventListener('click', function () {
+        if (state.setupOpen && state.data) closeSetupView();
+        else openSetupView();
+      });
+      document.getElementById('btnCloseSetup').addEventListener('click', closeSetupView);
 
       document.getElementById('btnPrevMonth').addEventListener('click', function () {
         state.viewMonth--;
@@ -1026,6 +1434,73 @@
           });
       });
 
+      // Budget Tab Controls
+      document.querySelectorAll('[data-bscope]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.budgetScope = b.dataset.bscope;
+          syncBudgetEditorValues();
+          renderBudgetTab();
+        });
+      });
+      document.getElementById('stepUnitChips').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-step]');
+        if (!b) return;
+        state.budgetStep = Number(b.dataset.step) || 50000;
+        renderBudgetTab();
+      });
+      document.getElementById('sliderLiving').addEventListener('input', function (e) {
+        state.editLiving = Number(e.target.value) || 0;
+        document.getElementById('editLivingVal').textContent = fmtW(state.editLiving);
+      });
+      document.getElementById('sliderFixed').addEventListener('input', function (e) {
+        state.editFixed = Number(e.target.value) || 0;
+        document.getElementById('editFixedVal').textContent = fmtW(state.editFixed);
+      });
+      document.getElementById('btnLivingMinus').addEventListener('click', function () {
+        state.editLiving = Math.max(0, state.editLiving - state.budgetStep);
+        renderBudgetTab();
+      });
+      document.getElementById('btnLivingPlus').addEventListener('click', function () {
+        state.editLiving = state.editLiving + state.budgetStep;
+        renderBudgetTab();
+      });
+      document.getElementById('btnFixedMinus').addEventListener('click', function () {
+        state.editFixed = Math.max(0, state.editFixed - state.budgetStep);
+        renderBudgetTab();
+      });
+      document.getElementById('btnFixedPlus').addEventListener('click', function () {
+        state.editFixed = state.editFixed + state.budgetStep;
+        renderBudgetTab();
+      });
+
+      document.getElementById('btnSaveBudget').addEventListener('click', function () {
+        var btn = document.getElementById('btnSaveBudget');
+        btn.disabled = true;
+        btn.textContent = '저장 중...';
+        apiPost({
+          action: 'updateBudget',
+          scope: state.budgetScope,
+          ym: getCurrentTodayYm(),
+          living: state.editLiving,
+          fixed: state.editFixed
+        })
+          .then(function (res) {
+            if (!res || !res.ok) throw new Error((res && res.error) || '저장 실패');
+            state.data = res.data;
+            syncBudgetEditorValues();
+            renderBudgetTab();
+            btn.disabled = false;
+            btn.textContent = '예산 저장하기';
+            showToast('예산이 시트에 반영되었습니다.');
+          })
+          .catch(function (err) {
+            btn.disabled = false;
+            btn.textContent = '예산 저장하기';
+            showToast('예산 저장 실패: ' + err.message);
+          });
+      });
+
+      // Entry Modal Events
       document.getElementById('btnOpenIncome').addEventListener('click', function () { openModal('income'); });
       document.getElementById('btnOpenExpense').addEventListener('click', function () { openModal('expense'); });
       document.getElementById('btnCloseModal').addEventListener('click', closeModal);
