@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="나의 가계부" />
   <meta name="theme-color" content="#0b0d12" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
@@ -26,34 +26,36 @@
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    /* 고정 앱 셸 레이아웃: 4개 탭 높이가 달라도 하단 탭바 위치 완전 고정 */
+    /* iOS PWA 하단 유령 여백 및 키보드 밀림 방지 레이아웃 */
     html, body {
       margin: 0;
       padding: 0;
-      position: fixed;
-      inset: 0;
-      overflow: hidden;
+      width: 100%;
+      min-height: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', sans-serif;
       font-size: 14px;
       line-height: 1.4;
-      display: flex;
-      flex-direction: column;
+      overflow-x: hidden;
     }
     .num { font-variant-numeric: tabular-nums; }
 
-    /* Top Header */
+    /* Top Header (상단 고정) */
     .topbar {
-      flex-shrink: 0;
-      z-index: 20;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
       background: rgba(11, 13, 18, 0.96);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: calc(env(safe-area-inset-top, 0px) + 20px) 14px 12px;
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 64px;
+      min-height: 56px;
     }
     .month-nav { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .icon-btn {
@@ -86,25 +88,27 @@
 
     /* Scrollable Middle Area */
     main {
-      flex: 1 1 auto;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
       width: 100%;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 60px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 128px);
     }
     .main-inner {
       max-width: 520px;
       margin: 0 auto;
-      padding: 12px 10px 24px;
+      padding: 10px 10px 16px;
     }
 
-    /* Fixed Footer Stack */
+    /* Fixed Footer Stack (화면 최하단 완전 고정) */
     .footer-stack {
-      flex-shrink: 0;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
       z-index: 30;
       background: rgba(15, 18, 26, 0.98);
+      backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      padding-bottom: 16px;
+      padding-bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) - 14px));
     }
     .action-dock { padding: 8px 10px 4px; display: flex; justify-content: center; }
     .action-pair { width: 100%; max-width: 500px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -1029,7 +1033,7 @@
         if (tab === 'budget') syncBudgetEditorValues();
         updateHeader();
         renderAll();
-        document.getElementById('scrollMain').scrollTop = 0;
+        window.scrollTo(0, 0);
       }
 
       function renderAll() {
@@ -1458,16 +1462,31 @@
         document.getElementById('entryModal').classList.add('open');
       }
 
+      function snapViewportBottom() {
+        var footer = document.getElementById('footerStack');
+        if (footer) {
+          footer.style.transform = 'translateZ(0)';
+        }
+        window.scrollTo(0, window.scrollY);
+      }
+
       function closeModal() {
         if (document.activeElement && document.activeElement.blur) {
           document.activeElement.blur();
         }
         document.getElementById('entryModal').classList.remove('open');
-        window.scrollTo(0, 0);
-        setTimeout(function () { window.scrollTo(0, 0); }, 150);
-        setTimeout(function () { window.scrollTo(0, 0); }, 350);
-        document.addEventListener('focusout', function () {
-          setTimeout(function () { window.scrollTo(0, 0); }, 200);
+        setTimeout(snapViewportBottom, 120);
+        setTimeout(snapViewportBottom, 350);
+      }
+
+      document.addEventListener('focusout', function () {
+        setTimeout(snapViewportBottom, 200);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', function () {
+          if (window.visualViewport.height >= window.innerHeight - 20) {
+            setTimeout(snapViewportBottom, 100);
+          }
         });
       }
 
