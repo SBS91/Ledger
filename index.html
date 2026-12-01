@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#0b0d12" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
   <link rel="icon" type="image/png" href="./icon.png" />
-  <title>가계부</title>
+  <title>나의 가계부</title>
   <style>
     :root {
       --bg: #0b0d12;
@@ -25,25 +25,30 @@
       --accent: #6366f1;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    /* 고정 앱 셸 레이아웃: 4개 탭 높이가 달라도 하단 탭바 위치 완전 고정 */
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', sans-serif;
       font-size: 14px;
       line-height: 1.4;
-      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
     }
     .num { font-variant-numeric: tabular-nums; }
 
-    /* Top Header — 상단 여유 패딩 확보 */
+    /* Top Header */
     .topbar {
-      position: sticky;
-      top: 0;
+      flex-shrink: 0;
       z-index: 20;
-      background: rgba(11, 13, 18, 0.95);
-      backdrop-filter: blur(12px);
+      background: rgba(11, 13, 18, 0.96);
       border-bottom: 1px solid var(--border);
       padding: calc(env(safe-area-inset-top, 0px) + 20px) 14px 12px;
       display: flex;
@@ -80,11 +85,61 @@
       cursor: pointer;
     }
 
+    /* Scrollable Middle Area */
     main {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
+    }
+    .main-inner {
       max-width: 520px;
       margin: 0 auto;
-      padding: 12px 10px calc(env(safe-area-inset-bottom, 0px) + 136px);
+      padding: 12px 10px 24px;
     }
+
+    /* Fixed Footer Stack */
+    .footer-stack {
+      flex-shrink: 0;
+      z-index: 30;
+      background: rgba(15, 18, 26, 0.98);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .action-dock { padding: 8px 10px 4px; display: flex; justify-content: center; }
+    .action-pair { width: 100%; max-width: 500px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn {
+      height: 42px;
+      border-radius: 12px;
+      border: 0;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-income { background: #1e3a8a; color: #dbeafe; }
+    .btn-expense { background: #881337; color: #ffe4e6; }
+
+    .nav-inner { max-width: 520px; margin: 0 auto; height: 54px; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .nav-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: #ffffff; }
+    .nav-icon { font-size: 17px; line-height: 1; }
 
     /* Setup Screen */
     .setup-card {
@@ -94,12 +149,7 @@
       padding: 18px 16px;
       margin-top: 12px;
     }
-    .setup-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
+    .setup-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
     .setup-title { font-size: 17px; font-weight: 700; margin: 0; }
     .setup-sub { font-size: 12px; color: var(--muted); margin: 0 0 16px; }
 
@@ -127,12 +177,7 @@
     .c-green { color: var(--green); }
 
     .budget-rows { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-    .budget-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-    }
+    .budget-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
     .budget-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
     .budget-nums { color: var(--muted); font-size: 12px; }
@@ -209,12 +254,7 @@
       padding: 14px 12px;
       margin-bottom: 12px;
     }
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .section-title { font-size: 14px; font-weight: 700; }
     .section-sub { font-size: 12px; color: var(--muted); }
     .tx-item {
@@ -237,6 +277,17 @@
       color: var(--muted);
     }
     .badge.fixed { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+    .delta-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-left: 4px;
+    }
+    .delta-up { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+    .delta-down { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .delta-flat { background: var(--surface-2); color: var(--muted); }
+
     .tx-desc { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-all; }
     .tx-right { text-align: right; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .tx-amt { font-size: 14px; font-weight: 700; }
@@ -250,7 +301,18 @@
       cursor: pointer;
     }
 
-    /* Charts (SVG Line & Donut) */
+    /* Insight Banner */
+    .insight-box {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(168, 85, 247, 0.12));
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    /* Charts */
     .chart-legend {
       display: flex;
       align-items: center;
@@ -261,34 +323,60 @@
       color: var(--muted);
     }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
-    .svg-box { width: 100%; overflow: visible; }
-    .donut-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px 0 12px;
-    }
+    .svg-box { width: 100%; overflow: visible; display: block; }
 
-    /* Bars */
-    .bar-row { margin-bottom: 12px; }
-    .bar-row:last-child { margin-bottom: 0; }
-    .bar-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 5px; }
+    /* 7행 4열 추세 표 */
+    .trend-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 13px;
+    }
+    .trend-table th {
+      color: var(--muted);
+      font-weight: 600;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      font-size: 12px;
+    }
+    .trend-table th:first-child,
+    .trend-table td:first-child {
+      text-align: left;
+      width: 22%;
+    }
+    .trend-table td {
+      padding: 10px 6px;
+      border-bottom: 1px solid #1d2230;
+      text-align: right;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .trend-table tr:last-child td { border-bottom: 0; }
+
+    /* Category Ranking Rows (Clickable) */
+    .cat-row-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 9px 8px;
+      margin-bottom: 6px;
+      color: var(--text);
+      cursor: pointer;
+      display: block;
+    }
+    .cat-row-btn:last-child { margin-bottom: 0; }
+    .cat-row-btn.active {
+      background: rgba(99, 102, 241, 0.14);
+      border-color: rgba(99, 102, 241, 0.55);
+    }
+    .bar-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 5px; gap: 6px; }
     .bar-track { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; }
 
-    /* Trend Compact Rows */
-    .trend-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 0;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-    }
-    .trend-row:first-child { border-top: 0; padding-top: 2px; }
-
-    /* Budget Tab Sliders & +/- Controls */
+    /* Segmented Toggle */
     .seg-toggle {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -309,6 +397,8 @@
       cursor: pointer;
     }
     .seg-btn.active { background: var(--accent); color: #fff; }
+
+    /* Budget Tab */
     .budget-ctrl-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -316,19 +406,9 @@
       padding: 16px 14px;
       margin-bottom: 12px;
     }
-    .budget-ctrl-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
+    .budget-ctrl-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
     .budget-big-val { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
+    .slider-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
     .step-btn {
       width: 40px;
       height: 40px;
@@ -367,69 +447,7 @@
     }
     input[type="range"].budget-slider.living::-webkit-slider-thumb { border-color: var(--red); }
     input[type="range"].budget-slider.fixed::-webkit-slider-thumb { border-color: var(--purple); }
-    .budget-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    /* Bottom Action Bar */
-    .action-dock {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 58px);
-      z-index: 25;
-      display: flex;
-      justify-content: center;
-      padding: 0 10px;
-    }
-    .action-pair { width: 100%; max-width: 500px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .action-btn {
-      height: 44px;
-      border-radius: 12px;
-      border: 0;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-    }
-    .btn-income { background: #1e3a8a; color: #dbeafe; }
-    .btn-expense { background: #881337; color: #ffe4e6; }
-
-    /* Bottom Nav (4 Tabs) */
-    .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 30;
-      background: rgba(15, 18, 26, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    .nav-inner { max-width: 520px; margin: 0 auto; height: 54px; display: grid; grid-template-columns: repeat(4, 1fr); }
-    .nav-btn {
-      background: transparent;
-      border: 0;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      cursor: pointer;
-    }
-    .nav-btn.active { color: #ffffff; }
-    .nav-icon { font-size: 17px; line-height: 1; }
+    .budget-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
 
     /* Modal */
     .modal-backdrop {
@@ -540,195 +558,217 @@
     </div>
   </header>
 
-  <main>
-    <!-- Connection Settings View -->
-    <section id="setupView" class="hidden">
-      <div class="setup-card">
-        <div class="setup-head">
-          <h2 class="setup-title">가계부 시트 연결</h2>
-          <button type="button" class="icon-btn hidden" id="btnCloseSetup" title="닫기">✕</button>
-        </div>
-        <p class="setup-sub">최초 1회만 입력하면 현재 기기에 저장됩니다. (GitHub 코드에는 주소와 비밀번호가 저장되지 않습니다.)</p>
-        <form id="setupForm">
-          <div class="field">
-            <label for="sApiUrl">Apps Script 웹 앱 URL</label>
-            <input type="url" id="sApiUrl" placeholder="https://script.google.com/macros/s/.../exec" required />
+  <main id="scrollMain">
+    <div class="main-inner">
+      <!-- Connection Settings View -->
+      <section id="setupView" class="hidden">
+        <div class="setup-card">
+          <div class="setup-head">
+            <h2 class="setup-title">가계부 시트 연결</h2>
+            <button type="button" class="icon-btn hidden" id="btnCloseSetup" title="닫기">✕</button>
           </div>
-          <div class="field">
-            <label for="sToken">비밀번호 (Code.gs의 API_SECRET)</label>
-            <input type="password" id="sToken" placeholder="설정한 비밀번호 입력" required />
+          <p class="setup-sub">최초 1회만 입력하면 현재 기기에 저장됩니다. (GitHub 코드에는 주소와 비밀번호가 저장되지 않습니다.)</p>
+          <form id="setupForm">
+            <div class="field">
+              <label for="sApiUrl">Apps Script 웹 앱 URL</label>
+              <input type="url" id="sApiUrl" placeholder="https://script.google.com/macros/s/.../exec" required />
+            </div>
+            <div class="field">
+              <label for="sToken">비밀번호 (Code.gs의 API_SECRET)</label>
+              <input type="password" id="sToken" placeholder="설정한 비밀번호 입력" required />
+            </div>
+            <button type="submit" class="submit-btn" id="btnConnect">연결하고 시작하기</button>
+            <button type="button" class="danger-btn hidden" id="btnResetConfig">저장된 연결 정보 초기화</button>
+          </form>
+        </div>
+      </section>
+
+      <div id="loadingBox" class="loading hidden">가계부 데이터를 불러오는 중입니다...</div>
+
+      <!-- TAB 1: CALENDAR HOME -->
+      <section id="tab-home" class="hidden">
+        <div class="summary-card">
+          <div class="summary-top num">
+            <div class="stat-box">
+              <div class="stat-label">수입</div>
+              <div class="stat-val c-blue" id="sumIncome">₩0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">지출(생활비)</div>
+              <div class="stat-val c-red" id="sumLiving">₩0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">고정비</div>
+              <div class="stat-val c-purple" id="sumFixed">₩0</div>
+            </div>
           </div>
-          <button type="submit" class="submit-btn" id="btnConnect">연결하고 시작하기</button>
-          <button type="button" class="danger-btn hidden" id="btnResetConfig">저장된 연결 정보 초기화</button>
-        </form>
-      </div>
-    </section>
-
-    <div id="loadingBox" class="loading hidden">가계부 데이터를 불러오는 중입니다...</div>
-
-    <!-- TAB 1: CALENDAR HOME -->
-    <section id="tab-home" class="hidden">
-      <div class="summary-card">
-        <div class="summary-top num">
-          <div class="stat-box">
-            <div class="stat-label">수입</div>
-            <div class="stat-val c-blue" id="sumIncome">₩0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">지출(생활비)</div>
-            <div class="stat-val c-red" id="sumLiving">₩0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">고정비</div>
-            <div class="stat-val c-purple" id="sumFixed">₩0</div>
-          </div>
-        </div>
-        <div class="budget-rows num">
-          <div class="budget-row">
-            <span class="budget-name"><span class="dot" style="background:var(--red)"></span>생활비 예산</span>
-            <span>
-              <span class="budget-nums" id="livingBudgetText">예산 ₩0</span>
-              <span class="budget-rem" id="livingRemText">잔액 ₩0</span>
-            </span>
-          </div>
-          <div class="budget-row">
-            <span class="budget-name"><span class="dot" style="background:var(--purple)"></span>고정비 예산</span>
-            <span>
-              <span class="budget-nums" id="fixedBudgetText">예산 ₩0</span>
-              <span class="budget-rem" id="fixedRemText">잔액 ₩0</span>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div class="cal-wrap">
-        <div class="cal-weekdays">
-          <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
-        </div>
-        <div class="cal-grid" id="calGrid"></div>
-      </div>
-
-      <div class="section-card">
-        <div class="section-head">
-          <div class="section-title num" id="dayDetailTitle">선택 날짜 상세</div>
-          <div class="section-sub num" id="dayDetailCount">0건</div>
-        </div>
-        <div id="dayDetailList"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: TRENDS (6-Month Line Chart) -->
-    <section id="tab-trends" class="hidden">
-      <div class="section-card">
-        <div class="section-head">
-          <div class="section-title">최근 6개월 추세 그래프</div>
-          <div class="section-sub num" id="trendRangeText"></div>
-        </div>
-        <div class="chart-legend">
-          <span class="legend-item"><span class="dot" style="background:var(--blue)"></span>수입</span>
-          <span class="legend-item"><span class="dot" style="background:var(--red)"></span>생활비</span>
-          <span class="legend-item"><span class="dot" style="background:var(--purple)"></span>고정비</span>
-        </div>
-        <div id="trendChartWrap"></div>
-      </div>
-
-      <div class="section-card">
-        <div class="section-head">
-          <div class="section-title">월별 상세 내역</div>
-          <div class="section-sub">수입 · 생활비 · 고정비</div>
-        </div>
-        <div id="trendList"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: CATEGORIES (6-Month Donut Chart + List) -->
-    <section id="tab-categories" class="hidden">
-      <div class="section-card">
-        <div class="section-head">
-          <div class="section-title">최근 6개월 카테고리 비중</div>
-          <div class="section-sub num" id="catRangeText"></div>
-        </div>
-        <div class="donut-wrap" id="catDonutWrap"></div>
-      </div>
-
-      <div class="section-card">
-        <div class="section-head">
-          <div class="section-title">카테고리별 지출 순위</div>
-          <div class="section-sub num" id="catTotalText">₩0</div>
-        </div>
-        <div id="catList"></div>
-      </div>
-    </section>
-
-    <!-- TAB 4: BUDGET SETTINGS -->
-    <section id="tab-budget" class="hidden">
-      <div class="seg-toggle">
-        <button type="button" class="seg-btn active" data-bscope="month" id="btnScopeMonth">이번 달 예산</button>
-        <button type="button" class="seg-btn" data-bscope="default" id="btnScopeDefault">기본 월 예산</button>
-      </div>
-
-      <div class="section-card" style="padding:10px 12px;">
-        <div style="display:flex; align-items:center; justify-content:space-between;">
-          <span style="font-size:12px; color:var(--muted); font-weight:600;">증가/감소 버튼 단위</span>
-          <div class="chips" style="margin-top:0;" id="stepUnitChips">
-            <button type="button" class="chip" data-step="10000">1만</button>
-            <button type="button" class="chip active" data-step="50000">5만</button>
-            <button type="button" class="chip" data-step="100000">10만</button>
+          <div class="budget-rows num">
+            <div class="budget-row">
+              <span class="budget-name"><span class="dot" style="background:var(--red)"></span>생활비 예산</span>
+              <span>
+                <span class="budget-nums" id="livingBudgetText">예산 ₩0</span>
+                <span class="budget-rem" id="livingRemText">잔액 ₩0</span>
+              </span>
+            </div>
+            <div class="budget-row">
+              <span class="budget-name"><span class="dot" style="background:var(--purple)"></span>고정비 예산</span>
+              <span>
+                <span class="budget-nums" id="fixedBudgetText">예산 ₩0</span>
+                <span class="budget-rem" id="fixedRemText">잔액 ₩0</span>
+              </span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Living Budget Control -->
-      <div class="budget-ctrl-card">
-        <div class="budget-ctrl-top">
-          <span class="budget-name" style="font-size:14px;"><span class="dot" style="background:var(--red)"></span>생활비 예산</span>
-          <span class="budget-big-val c-red num" id="editLivingVal">₩0</span>
+        <div class="cal-wrap">
+          <div class="cal-weekdays">
+            <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
         </div>
-        <div class="slider-row">
-          <button type="button" class="step-btn" id="btnLivingMinus">−</button>
-          <input type="range" class="budget-slider living" id="sliderLiving" min="0" max="3000000" step="10000" value="0" />
-          <button type="button" class="step-btn" id="btnLivingPlus">＋</button>
-        </div>
-        <div class="budget-meta num">
-          <span>₩0</span>
-          <span id="livingCurSpendHint">당월 지출 ₩0</span>
-          <span id="livingMaxLabel">₩3,000,000</span>
-        </div>
-      </div>
 
-      <!-- Fixed Budget Control -->
-      <div class="budget-ctrl-card">
-        <div class="budget-ctrl-top">
-          <span class="budget-name" style="font-size:14px;"><span class="dot" style="background:var(--purple)"></span>고정비 예산</span>
-          <span class="budget-big-val c-purple num" id="editFixedVal">₩0</span>
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-title num" id="dayDetailTitle">선택 날짜 상세</div>
+            <div class="section-sub num" id="dayDetailCount">0건</div>
+          </div>
+          <div id="dayDetailList"></div>
         </div>
-        <div class="slider-row">
-          <button type="button" class="step-btn" id="btnFixedMinus">−</button>
-          <input type="range" class="budget-slider fixed" id="sliderFixed" min="0" max="3000000" step="10000" value="0" />
-          <button type="button" class="step-btn" id="btnFixedPlus">＋</button>
-        </div>
-        <div class="budget-meta num">
-          <span>₩0</span>
-          <span id="fixedCurSpendHint">당월 고정비 ₩0</span>
-          <span id="fixedMaxLabel">₩3,000,000</span>
-        </div>
-      </div>
+      </section>
 
-      <button type="button" class="submit-btn" id="btnSaveBudget">예산 저장하기</button>
-    </section>
+      <!-- TAB 2: TRENDS (6-Month Line Chart + 7x4 Table) -->
+      <section id="tab-trends" class="hidden">
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-title">최근 6개월 추세 그래프</div>
+            <div class="section-sub num" id="trendRangeText"></div>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="dot" style="background:var(--blue)"></span>수입</span>
+            <span class="legend-item"><span class="dot" style="background:var(--red)"></span>생활비</span>
+            <span class="legend-item"><span class="dot" style="background:var(--purple)"></span>고정비</span>
+          </div>
+          <div id="trendChartWrap"></div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-title">월별 요약 (만원 단위)</div>
+            <div class="section-sub">만원 미만 절삭</div>
+          </div>
+          <table class="trend-table num">
+            <thead>
+              <tr>
+                <th>월</th>
+                <th class="c-blue">수입</th>
+                <th class="c-red">생활비</th>
+                <th class="c-purple">고정비</th>
+              </tr>
+            </thead>
+            <tbody id="trendTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: CATEGORIES (소비 원인 분석 리포트: 전월 대비 증감 + 6개월 막대 추세 + 상세 내역 드릴다운) -->
+      <section id="tab-categories" class="hidden">
+        <div class="seg-toggle">
+          <button type="button" class="seg-btn active" data-catscope="6m">최근 6개월</button>
+          <button type="button" class="seg-btn" data-catscope="month" id="btnCatScopeMonth">이번 달</button>
+        </div>
+
+        <div class="insight-box" id="catInsightBox"></div>
+
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-title">카테고리별 지출 (전월 대비)</div>
+            <div class="section-sub num" id="catTotalText">₩0</div>
+          </div>
+          <div id="catList"></div>
+        </div>
+
+        <div class="section-card" id="catDrillCard">
+          <div class="section-head">
+            <div class="section-title" id="catTrendTitle">선택 카테고리 6개월 추세</div>
+            <div class="section-sub num" id="catRangeText"></div>
+          </div>
+          <div id="catBarChartWrap"></div>
+          <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:10px;">
+            <div class="section-head" style="margin-bottom:6px;">
+              <div class="section-title" style="font-size:13px;" id="catDetailHead">최근 상세 지출 내역</div>
+              <div class="section-sub num" id="catDetailCount">0건</div>
+            </div>
+            <div id="catDetailList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: BUDGET SETTINGS -->
+      <section id="tab-budget" class="hidden">
+        <div class="seg-toggle">
+          <button type="button" class="seg-btn active" data-bscope="month" id="btnScopeMonth">이번 달 예산</button>
+          <button type="button" class="seg-btn" data-bscope="default" id="btnScopeDefault">기본 월 예산</button>
+        </div>
+
+        <div class="section-card" style="padding:10px 12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:12px; color:var(--muted); font-weight:600;">증가/감소 버튼 단위</span>
+            <div class="chips" style="margin-top:0;" id="stepUnitChips">
+              <button type="button" class="chip" data-step="10000">1만</button>
+              <button type="button" class="chip active" data-step="50000">5만</button>
+              <button type="button" class="chip" data-step="100000">10만</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="budget-ctrl-card">
+          <div class="budget-ctrl-top">
+            <span class="budget-name" style="font-size:14px;"><span class="dot" style="background:var(--red)"></span>생활비 예산</span>
+            <span class="budget-big-val c-red num" id="editLivingVal">₩0</span>
+          </div>
+          <div class="slider-row">
+            <button type="button" class="step-btn" id="btnLivingMinus">−</button>
+            <input type="range" class="budget-slider living" id="sliderLiving" min="0" max="3000000" step="10000" value="0" />
+            <button type="button" class="step-btn" id="btnLivingPlus">＋</button>
+          </div>
+          <div class="budget-meta num">
+            <span>₩0</span>
+            <span id="livingCurSpendHint">당월 지출 ₩0</span>
+            <span id="livingMaxLabel">₩3,000,000</span>
+          </div>
+        </div>
+
+        <div class="budget-ctrl-card">
+          <div class="budget-ctrl-top">
+            <span class="budget-name" style="font-size:14px;"><span class="dot" style="background:var(--purple)"></span>고정비 예산</span>
+            <span class="budget-big-val c-purple num" id="editFixedVal">₩0</span>
+          </div>
+          <div class="slider-row">
+            <button type="button" class="step-btn" id="btnFixedMinus">−</button>
+            <input type="range" class="budget-slider fixed" id="sliderFixed" min="0" max="3000000" step="10000" value="0" />
+            <button type="button" class="step-btn" id="btnFixedPlus">＋</button>
+          </div>
+          <div class="budget-meta num">
+            <span>₩0</span>
+            <span id="fixedCurSpendHint">당월 고정비 ₩0</span>
+            <span id="fixedMaxLabel">₩3,000,000</span>
+          </div>
+        </div>
+
+        <button type="button" class="submit-btn" id="btnSaveBudget">예산 저장하기</button>
+      </section>
+    </div>
   </main>
 
-  <!-- Quick Add Action Bar (Home Tab Only) -->
-  <div class="action-dock hidden" id="actionDock">
-    <div class="action-pair">
-      <button class="action-btn btn-income" id="btnOpenIncome" type="button">＋ 수입</button>
-      <button class="action-btn btn-expense" id="btnOpenExpense" type="button">－ 지출</button>
+  <!-- Fixed Footer Stack -->
+  <footer class="footer-stack hidden" id="footerStack">
+    <div class="action-dock" id="actionDock">
+      <div class="action-pair">
+        <button class="action-btn btn-income" id="btnOpenIncome" type="button">＋ 수입</button>
+        <button class="action-btn btn-expense" id="btnOpenExpense" type="button">－ 지출</button>
+      </div>
     </div>
-  </div>
-
-  <!-- Bottom Navigation (4 Tabs) -->
-  <nav class="bottom-nav hidden" id="bottomNav">
-    <div class="nav-inner">
+    <nav class="nav-inner">
       <button class="nav-btn active" data-tab="home" type="button">
         <span class="nav-icon">📅</span>
         <span>가계부</span>
@@ -739,14 +779,14 @@
       </button>
       <button class="nav-btn" data-tab="categories" type="button">
         <span class="nav-icon">📊</span>
-        <span>카테고리</span>
+        <span>소비분석</span>
       </button>
       <button class="nav-btn" data-tab="budget" type="button">
         <span class="nav-icon">💰</span>
         <span>예산</span>
       </button>
-    </div>
-  </nav>
+    </nav>
+  </footer>
 
   <!-- Entry Bottom Sheet Modal -->
   <div class="modal-backdrop" id="entryModal">
@@ -809,6 +849,8 @@
         viewYear: new Date().getFullYear(),
         viewMonth: new Date().getMonth() + 1,
         selectedDate: '',
+        catScope: '6m', // '6m' | 'month'
+        selectedTrendCategory: '',
         modalType: 'expense',
         modalCategory: '',
         budgetScope: 'month',
@@ -821,9 +863,15 @@
       function ymKey(y, m) { return y + '-' + pad(m); }
       function fmt(n) { return (Number(n) || 0).toLocaleString('ko-KR'); }
       function fmtW(n) { return (n < 0 ? '-₩' : '₩') + fmt(Math.abs(n)); }
+      function fmtMan(n) {
+        var v = Number(n) || 0;
+        var sign = v < 0 ? '-' : '';
+        var man = Math.floor(Math.abs(v) / 10000);
+        return sign + man.toLocaleString('ko-KR') + '만원';
+      }
       function fmtShort(n) {
         var abs = Math.abs(n);
-        if (abs >= 10000) return (abs / 10000).toFixed(abs >= 100000 ? 0 : 1).replace(/\.0$/, '') + '만';
+        if (abs >= 10000) return Math.floor(abs / 10000).toLocaleString('ko-KR') + '만';
         return fmt(abs);
       }
 
@@ -892,17 +940,11 @@
         document.getElementById('btnSettings').classList.toggle('active', state.setupOpen);
 
         var titleEl = document.getElementById('monthTitle');
-        if (state.setupOpen) {
-          titleEl.textContent = '연결 설정';
-        } else if (state.activeTab === 'home') {
-          titleEl.textContent = state.viewMonth + '월 ' + state.viewYear;
-        } else if (state.activeTab === 'trends') {
-          titleEl.textContent = '추세 (최근 6개월)';
-        } else if (state.activeTab === 'categories') {
-          titleEl.textContent = '카테고리 (최근 6개월)';
-        } else if (state.activeTab === 'budget') {
-          titleEl.textContent = '예산 설정';
-        }
+        if (state.setupOpen) titleEl.textContent = '연결 설정';
+        else if (state.activeTab === 'home') titleEl.textContent = state.viewMonth + '월 ' + state.viewYear;
+        else if (state.activeTab === 'trends') titleEl.textContent = '추세 (최근 6개월)';
+        else if (state.activeTab === 'categories') titleEl.textContent = '소비 분석';
+        else if (state.activeTab === 'budget') titleEl.textContent = '예산 설정';
       }
 
       function openSetupView() {
@@ -964,7 +1006,7 @@
               state.viewMonth = p[1];
             }
             document.getElementById('loadingBox').classList.add('hidden');
-            document.getElementById('bottomNav').classList.remove('hidden');
+            document.getElementById('footerStack').classList.remove('hidden');
             syncBudgetEditorValues();
             switchTab(state.activeTab);
           })
@@ -988,6 +1030,7 @@
         if (tab === 'budget') syncBudgetEditorValues();
         updateHeader();
         renderAll();
+        document.getElementById('scrollMain').scrollTop = 0;
       }
 
       function renderAll() {
@@ -1112,7 +1155,7 @@
         });
       }
 
-      // TAB 2: 6-Month SVG Line Chart
+      // TAB 2: 6-Month SVG Line Chart + 7x4 Aligned Table (월 | 수입 | 생활비 | 고정비)
       function renderTrends() {
         var months = getRecent6Months();
         state.data.transactions.forEach(function (t) {
@@ -1130,9 +1173,7 @@
         document.getElementById('trendRangeText').textContent = months[0].ym + ' ~ ' + months[5].ym;
 
         var maxVal = 100000;
-        months.forEach(function (m) {
-          maxVal = Math.max(maxVal, m.inc, m.living, m.fixed);
-        });
+        months.forEach(function (m) { maxVal = Math.max(maxVal, m.inc, m.living, m.fixed); });
         maxVal = Math.ceil(maxVal / 100000) * 100000;
 
         var W = 340, H = 190;
@@ -1144,20 +1185,16 @@
         function yPos(val) { return padT + plotH - (val / maxVal) * plotH; }
 
         var svg = '<svg class="svg-box" viewBox="0 0 ' + W + ' ' + H + '">';
-        // Horizontal gridlines (4 levels)
         for (var g = 0; g <= 3; g++) {
           var gv = (maxVal * g) / 3;
           var gy = yPos(gv);
           svg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="#262d3d" stroke-width="1" stroke-dasharray="' + (g === 0 ? '' : '3,3') + '" />';
           svg += '<text x="' + (padL - 6) + '" y="' + (gy + 4) + '" text-anchor="end" fill="#64748b" font-size="10">' + fmtShort(gv) + '</text>';
         }
-
-        // X-axis month labels
         months.forEach(function (m, idx) {
           svg += '<text x="' + xPos(idx) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="600">' + m.label + '</text>';
         });
 
-        // 3 Line series
         var series = [
           { key: 'inc', color: '#3b82f6' },
           { key: 'living', color: '#f43f5e' },
@@ -1173,91 +1210,183 @@
         svg += '</svg>';
         document.getElementById('trendChartWrap').innerHTML = svg;
 
-        // Monthly detail rows
-        var wrap = document.getElementById('trendList');
-        wrap.innerHTML = '';
+        // 7행 4열 표 (헤더 1행 + 최근 6개월 6행)
+        var tbody = document.getElementById('trendTableBody');
+        tbody.innerHTML = '';
         months.slice().reverse().forEach(function (m) {
-          var row = document.createElement('div');
-          row.className = 'trend-row num';
-          row.innerHTML =
-            '<strong>' + m.ym + '</strong>' +
-            '<span>' +
-              '<span class="c-blue">+' + fmt(m.inc) + '</span> · ' +
-              '<span class="c-red">-' + fmt(m.living) + '</span> · ' +
-              '<span class="c-purple">고정 ' + fmt(m.fixed) + '</span>' +
-            '</span>';
-          wrap.appendChild(row);
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td>' + m.ym.slice(2).replace('-', '.') + '</td>' +
+            '<td class="c-blue">' + fmtMan(m.inc) + '</td>' +
+            '<td class="c-red">' + fmtMan(m.living) + '</td>' +
+            '<td class="c-purple">' + fmtMan(m.fixed) + '</td>';
+          tbody.appendChild(tr);
         });
       }
 
-      // TAB 3: 6-Month SVG Donut Chart + Category List
+      // TAB 3: 소비 분석 리포트 (전월 대비 증감 + 6개월 막대 추세 + 상세 결제 내역 드릴다운)
       function renderCategories() {
         var months = getRecent6Months();
+        var curYm = months[5].ym;
+        var prevYm = months[4].ym;
         var validYms = {};
         months.forEach(function (m) { validYms[m.ym] = true; });
-        document.getElementById('catRangeText').textContent = months[0].ym + ' ~ ' + months[5].ym;
+
+        document.getElementById('btnCatScopeMonth').textContent = '이번 달 (' + curYm + ')';
+        document.querySelectorAll('[data-catscope]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.catscope === state.catScope);
+        });
+        document.getElementById('catRangeText').textContent = months[0].ym + ' ~ ' + curYm;
 
         var map = {};
-        var total = 0;
+        var totalScope = 0;
+
         state.data.transactions.forEach(function (t) {
           if (t.type !== 'expense') return;
-          if (!validYms[t.date.slice(0, 7)]) return;
+          var ym = t.date.slice(0, 7);
+          if (!validYms[ym]) return;
           var key = t.category || '미분류';
-          if (!map[key]) map[key] = { name: key, total: 0, count: 0 };
-          map[key].total += t.amount;
-          map[key].count += 1;
-          total += t.amount;
+          if (!map[key]) {
+            map[key] = { name: key, scopeTotal: 0, scopeCount: 0, curTotal: 0, prevTotal: 0, byMonth: {}, items: [] };
+          }
+          map[key].byMonth[ym] = (map[key].byMonth[ym] || 0) + t.amount;
+          if (ym === curYm) map[key].curTotal += t.amount;
+          if (ym === prevYm) map[key].prevTotal += t.amount;
+
+          if (state.catScope === '6m' || ym === curYm) {
+            map[key].scopeTotal += t.amount;
+            map[key].scopeCount += 1;
+            map[key].items.push(t);
+            totalScope += t.amount;
+          }
         });
 
-        document.getElementById('catTotalText').textContent = fmtW(total);
-        var list = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.total - a.total; });
+        document.getElementById('catTotalText').textContent = fmtW(totalScope);
+        var list = Object.keys(map)
+          .map(function (k) { return map[k]; })
+          .filter(function (c) { return c.scopeTotal > 0; })
+          .sort(function (a, b) { return b.scopeTotal - a.scopeTotal; });
 
-        var donutWrap = document.getElementById('catDonutWrap');
-        var listWrap = document.getElementById('catList');
+        list.forEach(function (c, idx) { c.color = CAT_COLORS[idx % CAT_COLORS.length]; });
 
-        if (list.length === 0 || total <= 0) {
-          donutWrap.innerHTML = '<div style="color:var(--muted);padding:24px 0;font-size:12px;">최근 6개월 지출 내역이 없습니다.</div>';
-          listWrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px 0;font-size:12px;">지출 내역이 없습니다.</div>';
+        // 인사이트 카드 (최다 지출 & 전월 대비 최대 증가 항목)
+        var insightEl = document.getElementById('catInsightBox');
+        if (list.length === 0) {
+          insightEl.innerHTML = '선택한 기간에 지출 내역이 없습니다. 내역이 쌓이면 전월 대비 증가 항목과 상세 원인을 자동으로 요약해 드립니다.';
+          document.getElementById('catList').innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px 0;font-size:12px;">지출 내역이 없습니다.</div>';
+          document.getElementById('catDrillCard').classList.add('hidden');
           return;
         }
 
-        // SVG Donut Chart
-        var R = 68, C = 2 * Math.PI * R;
-        var offset = 0;
-        var svg = '<svg width="190" height="190" viewBox="0 0 190 190">';
-        svg += '<circle cx="95" cy="95" r="' + R + '" fill="none" stroke="#1c2230" stroke-width="24" />';
-        list.forEach(function (c, idx) {
-          var color = CAT_COLORS[idx % CAT_COLORS.length];
-          c.color = color;
-          var frac = c.total / total;
-          var segLen = frac * C;
-          svg += '<circle cx="95" cy="95" r="' + R + '" fill="none" stroke="' + color + '" stroke-width="24" ' +
-            'stroke-dasharray="' + segLen.toFixed(2) + ' ' + C.toFixed(2) + '" ' +
-            'stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 95 95)" />';
-          offset += segLen;
-        });
-        svg += '<text x="95" y="90" text-anchor="middle" fill="#94a3b8" font-size="11">6개월 총 지출</text>';
-        svg += '<text x="95" y="109" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">' + fmtShort(total) + '원</text>';
-        svg += '</svg>';
-        donutWrap.innerHTML = svg;
+        document.getElementById('catDrillCard').classList.remove('hidden');
+        var topCat = list[0];
+        var topPct = totalScope > 0 ? ((topCat.scopeTotal / totalScope) * 100).toFixed(0) : '0';
+        var insightHtml = '💡 <strong>' + escapeHtml(topCat.name) + '</strong> 비중이 <strong>' + topPct + '% (' + fmtW(topCat.scopeTotal) + ')</strong>로 가장 높습니다.';
 
-        // List below donut
+        // 전월 대비 가장 많이 늘어난 카테고리 찾기
+        var biggestInc = null;
+        list.forEach(function (c) {
+          var diff = c.curTotal - c.prevTotal;
+          if (diff > 0 && (!biggestInc || diff > (biggestInc.curTotal - biggestInc.prevTotal))) {
+            biggestInc = c;
+          }
+        });
+        if (biggestInc) {
+          insightHtml += '<br/>전월 대비 <strong>' + escapeHtml(biggestInc.name) + '</strong> 지출이 <span class="c-red">+' + fmtW(biggestInc.curTotal - biggestInc.prevTotal) + '</span> 늘었습니다.';
+        }
+        insightEl.innerHTML = insightHtml;
+
+        // 선택 카테고리 결정
+        var selectedCat = list.find(function (c) { return c.name === state.selectedTrendCategory; }) || list[0];
+        state.selectedTrendCategory = selectedCat.name;
+
+        // 카테고리 리스트 (전월 대비 증감 배지 포함)
+        var listWrap = document.getElementById('catList');
         listWrap.innerHTML = '';
         list.forEach(function (c) {
-          var pct = ((c.total / total) * 100).toFixed(1);
-          var div = document.createElement('div');
-          div.className = 'bar-row';
-          div.innerHTML =
+          var pct = totalScope > 0 ? ((c.scopeTotal / totalScope) * 100).toFixed(1) : '0.0';
+          var diff = c.curTotal - c.prevTotal;
+          var deltaHtml = '';
+          if (diff > 0) deltaHtml = '<span class="delta-pill delta-up">▲ ' + fmtShort(diff) + '</span>';
+          else if (diff < 0) deltaHtml = '<span class="delta-pill delta-down">▼ ' + fmtShort(Math.abs(diff)) + '</span>';
+          else deltaHtml = '<span class="delta-pill delta-flat">동일</span>';
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-row-btn' + (c.name === selectedCat.name ? ' active' : '');
+          btn.dataset.pickCat = c.name;
+          btn.innerHTML =
             '<div class="bar-head num">' +
-              '<span style="display:inline-flex;align-items:center;gap:6px;">' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;min-width:0;">' +
                 '<span class="dot" style="background:' + c.color + '"></span>' +
                 '<strong>' + escapeHtml(c.name) + '</strong>' +
-                '<span style="color:var(--muted)">(' + c.count + '건)</span>' +
+                '<span style="color:var(--muted)">(' + c.scopeCount + '건)</span>' +
+                deltaHtml +
               '</span>' +
-              '<span><strong>' + fmtW(c.total) + '</strong> <span style="color:var(--muted)">' + pct + '%</span></span>' +
+              '<span style="flex-shrink:0;"><strong>' + fmtW(c.scopeTotal) + '</strong> <span style="color:var(--muted)">' + pct + '%</span></span>' +
             '</div>' +
             '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + c.color + '"></div></div>';
-          listWrap.appendChild(div);
+          listWrap.appendChild(btn);
+        });
+
+        // 선택 카테고리 6개월 막대그래프 + 실제 결제 내역 드릴다운
+        document.getElementById('catTrendTitle').textContent = '[' + selectedCat.name + '] 6개월 추세';
+        var seriesVals = months.map(function (m) { return selectedCat.byMonth[m.ym] || 0; });
+        var maxVal = Math.max.apply(null, seriesVals.concat([50000]));
+        maxVal = Math.ceil(maxVal / 50000) * 50000;
+
+        var W = 340, H = 176;
+        var padL = 42, padR = 12, padT = 22, padB = 24;
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+        var slotW = plotW / months.length;
+        var barW = Math.min(28, slotW * 0.56);
+
+        var svg = '<svg class="svg-box" viewBox="0 0 ' + W + ' ' + H + '">';
+        for (var g = 0; g <= 3; g++) {
+          var gv = (maxVal * g) / 3;
+          var gy = padT + plotH - (gv / maxVal) * plotH;
+          svg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="#262d3d" stroke-width="1" stroke-dasharray="' + (g === 0 ? '' : '3,3') + '" />';
+          svg += '<text x="' + (padL - 6) + '" y="' + (gy + 4) + '" text-anchor="end" fill="#64748b" font-size="10">' + fmtShort(gv) + '</text>';
+        }
+        months.forEach(function (m, idx) {
+          var val = seriesVals[idx];
+          var cx = padL + slotW * idx + slotW / 2;
+          var bh = (val / maxVal) * plotH;
+          var bx = cx - barW / 2;
+          var by = padT + plotH - bh;
+          if (val > 0) {
+            svg += '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(3, bh).toFixed(1) + '" rx="5" fill="' + selectedCat.color + '" />';
+            svg += '<text x="' + cx.toFixed(1) + '" y="' + (by - 5).toFixed(1) + '" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-weight="700">' + fmtShort(val) + '</text>';
+          } else {
+            svg += '<rect x="' + bx.toFixed(1) + '" y="' + (padT + plotH - 2).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="2" rx="1" fill="#262d3d" />';
+          }
+          svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="600">' + m.label + '</text>';
+        });
+        svg += '</svg>';
+        document.getElementById('catBarChartWrap').innerHTML = svg;
+
+        // 상세 지출 내역 드릴다운 (최신순 최대 12건)
+        var sortedItems = selectedCat.items.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+        document.getElementById('catDetailHead').textContent = '[' + selectedCat.name + '] 상세 결제 내역';
+        document.getElementById('catDetailCount').textContent = sortedItems.length + '건';
+        var detWrap = document.getElementById('catDetailList');
+        detWrap.innerHTML = '';
+        sortedItems.slice(0, 12).forEach(function (t) {
+          var row = document.createElement('div');
+          row.className = 'tx-item';
+          row.innerHTML =
+            '<div class="tx-left">' +
+              '<div class="tx-cat">' +
+                '<span class="num" style="color:var(--muted);font-size:12px;">' + t.date.slice(5) + '</span>' +
+                '<span>' + escapeHtml(t.subCategory || t.category) + '</span>' +
+              '</div>' +
+              (t.description ? '<div class="tx-desc">' + escapeHtml(t.description) + '</div>' : '') +
+            '</div>' +
+            '<div class="tx-right">' +
+              '<span class="tx-amt num" style="color:' + selectedCat.color + '">-' + fmt(t.amount) + '</span>' +
+            '</div>';
+          detWrap.appendChild(row);
         });
       }
 
@@ -1374,6 +1503,7 @@
       });
       document.getElementById('btnResetConfig').addEventListener('click', function () {
         clearConfig();
+        document.getElementById('footerStack').classList.add('hidden');
         openSetupView();
         showToast('연결 정보를 초기화했습니다.');
       });
@@ -1412,6 +1542,20 @@
         if (!cell) return;
         state.selectedDate = cell.dataset.date;
         renderHome();
+      });
+
+      // Category Analysis Controls
+      document.querySelectorAll('[data-catscope]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.catScope = b.dataset.catscope;
+          renderCategories();
+        });
+      });
+      document.getElementById('catList').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-pick-cat]');
+        if (!b) return;
+        state.selectedTrendCategory = b.dataset.pickCat;
+        renderCategories();
       });
 
       document.getElementById('dayDetailList').addEventListener('click', function (e) {
