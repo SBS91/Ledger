@@ -128,6 +128,18 @@
     .btn-expense { background: #881337; color: #ffe4e6; }
 
     .nav-inner { max-width: 520px; margin: 0 auto; height: 54px; display: grid; grid-template-columns: repeat(5, 1fr); }
+    .nav-inner.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .setup-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      margin: 10px 0 12px;
+      border-radius: 12px;
+      background: rgba(15, 18, 26, 0.72);
+      border: 1px solid var(--border);
+    }
     /* Weekly Report Tab */
     .report-top-bar {
       display: flex;
@@ -369,6 +381,66 @@
       display: none;
     }
     .odo-hint.show { display: block; }
+    /* AI Report Connect Panel */
+    .ai-connect-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .ai-connect-card > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .ai-connect-card > summary::-webkit-details-marker { display: none; }
+    .ai-connect-body {
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ai-mode-box {
+      background: rgba(15, 18, 26, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .ai-mode-title { font-size: 12.5px; font-weight: 700; color: #f8fafc; margin-bottom: 4px; }
+    .ai-mode-desc { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-bottom: 8px; }
+    .ai-btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .ai-btn {
+      flex: 1;
+      min-width: 110px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ai-btn.primary {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+    .ai-btn.subtle {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: #cbd5e1;
+    }
+    .ai-btn:disabled { opacity: 0.5; cursor: wait; }
     .nav-btn {
       background: transparent;
       border: 0;
@@ -826,6 +898,16 @@
               <label for="sToken">비밀번호 (Code.gs의 API_SECRET)</label>
               <input type="password" id="sToken" placeholder="설정한 비밀번호 입력" required />
             </div>
+            <div class="setup-toggle-row">
+              <div class="auto-toggle-info">
+                <div class="auto-toggle-title" style="font-size:13px;">AI 리포트 탭 표시</div>
+                <div class="auto-toggle-status" style="font-size:11px;">끄면 하단 메뉴가 4개 탭으로 간소화됩니다</div>
+              </div>
+              <label class="ios-switch" aria-label="리포트 탭 표시 켜기/끄기">
+                <input type="checkbox" id="sShowReports" checked />
+                <span class="ios-slider"></span>
+              </label>
+            </div>
             <button type="submit" class="submit-btn" id="btnConnect">연결하고 시작하기</button>
             <button type="button" class="danger-btn hidden" id="btnResetConfig">저장된 연결 정보 초기화</button>
           </form>
@@ -959,7 +1041,7 @@
         <div class="auto-toggle-card">
           <div class="auto-toggle-info">
             <div class="auto-toggle-title">주간 자동 리포트</div>
-            <div class="auto-toggle-status on" id="autoReportStatus">실행 중 · 매주 일요일 오후 9시경</div>
+            <div class="auto-toggle-status on" id="autoReportStatus">실행 중 · 시트 L1 스위치 연동</div>
           </div>
           <label class="ios-switch" aria-label="주간 자동 리포트 켜기/끄기">
             <input type="checkbox" id="toggleAutoReport" checked />
@@ -968,8 +1050,41 @@
         </div>
         <div class="report-top-bar">
           <span class="report-top-sub">시트 주간_리포트 탭과 실시간 연동</span>
-          <a class="report-doc-link" id="btnOpenReportDoc" href="https://docs.google.com/document/d/14hsz0z-jSpm994tzYeCTFtvf0jFykNad-GPaWPnTHBY/edit" target="_blank" rel="noopener noreferrer">누적 문서 ↗</a>
+          <a class="report-doc-link hidden" id="btnOpenReportDoc" href="#" target="_blank" rel="noopener noreferrer">누적 문서 ↗</a>
         </div>
+
+        <details class="ai-connect-card" id="aiConnectCard">
+          <summary>
+            <span>🤖 AI 리포트 연결 설정 (선택)</span>
+            <span id="aiConnectBadge" style="font-size:11px;color:var(--muted);">API · 대화형 AI</span>
+          </summary>
+          <div class="ai-connect-body">
+            <div class="ai-mode-box">
+              <div class="ai-mode-title">방법 1. Gemini API 키 직접 연결</div>
+              <div class="ai-mode-desc">API 키를 본인 시트(Apps Script)에 저장하면 버튼 클릭 한 번이나 Apps Script 트리거로 주간 리포트를 자동 생성합니다.</div>
+              <div class="field" style="margin-bottom:8px;">
+                <label for="fGeminiKey" style="font-size:11px;">Gemini API Key (선택)</label>
+                <input type="password" id="fGeminiKey" placeholder="AIza... (변경 시에만 입력)" autocomplete="off" />
+              </div>
+              <div class="field" style="margin-bottom:6px;">
+                <label for="fReportDocUrl" style="font-size:11px;">누적 기록용 Google 문서 URL (선택)</label>
+                <input type="url" id="fReportDocUrl" placeholder="https://docs.google.com/document/d/..." />
+              </div>
+              <div class="ai-btn-row">
+                <button type="button" class="ai-btn subtle" id="btnSaveAiConfig">설정 저장</button>
+                <button type="button" class="ai-btn primary" id="btnGenerateReportNow">✨ 지금 리포트 생성</button>
+              </div>
+            </div>
+            <div class="ai-mode-box">
+              <div class="ai-mode-title">방법 2. 대화형 AI(Gemini 등)로 연결</div>
+              <div class="ai-mode-desc">API 키 없이도 Gemini 같은 대화형 AI에 아래 설정 프롬프트를 붙여넣으면 매주 시트와 구글 문서에 자동으로 리포트를 누적할 수 있습니다.</div>
+              <div class="ai-btn-row">
+                <button type="button" class="ai-btn" id="btnCopyAiPrompt">📋 대화형 AI 연결 프롬프트 복사</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
         <div id="reportsList"></div>
       </section>
 
@@ -1038,7 +1153,7 @@
         <button class="action-btn btn-expense" id="btnOpenExpense" type="button">－ 지출</button>
       </div>
     </div>
-    <nav class="nav-inner">
+    <nav class="nav-inner" id="navInner">
       <button class="nav-btn active" data-tab="home" type="button">
         <span class="nav-icon">📅</span>
         <span>가계부</span>
@@ -1051,7 +1166,7 @@
         <span class="nav-icon">📊</span>
         <span>소비분석</span>
       </button>
-      <button class="nav-btn" data-tab="reports" type="button">
+      <button class="nav-btn" id="navBtnReports" data-tab="reports" type="button">
         <span class="nav-icon">📝</span>
         <span>리포트</span>
       </button>
@@ -1119,6 +1234,7 @@
       var state = {
         apiUrl: '',
         token: '',
+        showReportsTab: true,
         version: '',
         isSyncing: false,
         data: null,
@@ -1192,6 +1308,7 @@
             var c = JSON.parse(raw);
             state.apiUrl = c.apiUrl || '';
             state.token = c.token || '';
+            state.showReportsTab = c.showReportsTab !== false;
           }
         } catch (err) {}
       }
@@ -1200,7 +1317,7 @@
         state.apiUrl = url;
         state.token = token;
         try {
-          localStorage.setItem(CFG_KEY, JSON.stringify({ apiUrl: url, token: token }));
+          localStorage.setItem(CFG_KEY, JSON.stringify({ apiUrl: url, token: token, showReportsTab: state.showReportsTab }));
         } catch (err) {}
       }
 
@@ -1268,6 +1385,8 @@
         document.getElementById('actionDock').classList.add('hidden');
         document.getElementById('sApiUrl').value = state.apiUrl;
         document.getElementById('sToken').value = state.token;
+        var sShowRep = document.getElementById('sShowReports');
+        if (sShowRep) sShowRep.checked = state.showReportsTab !== false;
         document.getElementById('btnResetConfig').classList.toggle('hidden', !state.apiUrl);
         document.getElementById('btnCloseSetup').classList.toggle('hidden', !state.data);
         updateHeader();
@@ -1376,7 +1495,19 @@
           });
       }
 
+      function applyReportsTabVisibility() {
+        var show = state.showReportsTab !== false;
+        var navBtn = document.getElementById('navBtnReports');
+        var navInner = document.getElementById('navInner');
+        if (navBtn) navBtn.classList.toggle('hidden', !show);
+        if (navInner) navInner.classList.toggle('cols-4', !show);
+        if (!show && state.activeTab === 'reports') {
+          state.activeTab = 'home';
+        }
+      }
+
       function switchTab(tab) {
+        if (tab === 'reports' && state.showReportsTab === false) tab = 'home';
         state.activeTab = tab;
         state.setupOpen = false;
         document.getElementById('setupView').classList.add('hidden');
@@ -2002,7 +2133,7 @@
         var st = document.getElementById('autoReportStatus');
         if (chk) chk.checked = !!enabled;
         if (st) {
-          st.textContent = enabled ? '실행 중 · 매주 일요일 오후 9시경' : '일시중지됨 · 켜면 일요일 오후 9시경 재개';
+          st.textContent = enabled ? '실행 중 · 시트 L1 스위치 ON' : '일시중지됨 · 시트 L1 스위치 OFF';
           st.classList.toggle('on', !!enabled);
           st.classList.toggle('off', !enabled);
         }
@@ -2011,20 +2142,44 @@
       function renderReports() {
         var box = document.getElementById('reportsList');
         var docBtn = document.getElementById('btnOpenReportDoc');
-        if (docBtn && state.data && state.data.reportDocUrl) {
-          docBtn.href = state.data.reportDocUrl;
+        var docUrl = (state.data && state.data.reportDocUrl) ? String(state.data.reportDocUrl).trim() : '';
+        if (docBtn) {
+          if (docUrl) {
+            docBtn.href = docUrl;
+            docBtn.classList.remove('hidden');
+          } else {
+            docBtn.href = '#';
+            docBtn.classList.add('hidden');
+          }
+        }
+        var docInput = document.getElementById('fReportDocUrl');
+        if (docInput && document.activeElement !== docInput) {
+          docInput.value = docUrl;
+        }
+        var hasKey = !!(state.data && state.data.hasGeminiKey);
+        var badgeEl = document.getElementById('aiConnectBadge');
+        if (badgeEl) {
+          badgeEl.textContent = hasKey ? 'API 키 연결됨' : 'API · 대화형 AI';
+          badgeEl.style.color = hasKey ? '#86efac' : 'var(--muted)';
+        }
+        var genBtn = document.getElementById('btnGenerateReportNow');
+        if (genBtn) {
+          genBtn.disabled = !hasKey;
+          genBtn.title = hasKey ? '최근 7일 데이터로 AI 리포트 즉시 생성' : '먼저 Gemini API 키를 저장해 주세요';
         }
         var isEnabled = state.data && typeof state.data.autoReportEnabled === 'boolean'
           ? state.data.autoReportEnabled
           : true;
         syncAutoReportToggleUI(isEnabled);
         var reports = (state.data && Array.isArray(state.data.weeklyReports)) ? state.data.weeklyReports.slice() : null;
+        var connectCard = document.getElementById('aiConnectCard');
         if (reports === null) {
-          box.innerHTML = '<div class="report-card"><div class="report-period">리포트 데이터를 불러오는 중입니다</div><div class="report-insight">Apps Script를 v8 코드로 배포한 뒤 우측 상단 새로고침(↻) 버튼을 한 번 눌러 주시면 주간 리포트가 표시됩니다.</div></div>';
+          box.innerHTML = '<div class="report-card"><div class="report-period">리포트 데이터를 불러오는 중입니다</div><div class="report-insight">Apps Script를 최신 코드로 배포한 뒤 우측 상단 새로고침(↻) 버튼을 눌러 주세요.</div></div>';
           return;
         }
         if (reports.length === 0) {
-          box.innerHTML = '<div class="report-card"><div class="report-period">아직 기록된 주간 리포트가 없습니다</div><div class="report-insight">매주 일요일 오후 9시경 자동으로 새 리포트가 추가됩니다.</div></div>';
+          if (connectCard) connectCard.open = true;
+          box.innerHTML = '<div class="report-card"><div class="report-period">아직 기록된 주간 리포트가 없습니다</div><div class="report-insight">위 <strong>AI 리포트 연결 설정</strong>에서 Gemini API 키를 입력하거나, 대화형 AI 연결 프롬프트를 복사해 주간 리포트를 시작해 보세요.</div></div>';
           return;
         }
 
@@ -2525,13 +2680,102 @@
           });
       });
 
+      var btnSaveAiConfig = document.getElementById('btnSaveAiConfig');
+      if (btnSaveAiConfig) {
+        btnSaveAiConfig.addEventListener('click', function () {
+          var keyInput = document.getElementById('fGeminiKey');
+          var docInput = document.getElementById('fReportDocUrl');
+          var payload = { action: 'saveReportConfig', reportDocUrl: (docInput ? docInput.value.trim() : '') };
+          if (keyInput && keyInput.value.trim()) {
+            payload.geminiApiKey = keyInput.value.trim();
+          }
+          btnSaveAiConfig.disabled = true;
+          btnSaveAiConfig.textContent = '저장 중...';
+          apiPost(payload)
+            .then(function (res) {
+              btnSaveAiConfig.disabled = false;
+              btnSaveAiConfig.textContent = '설정 저장';
+              if (!res || !res.ok) throw new Error((res && res.error) || '저장 실패');
+              if (keyInput) keyInput.value = '';
+              if (res.data) {
+                state.data = res.data;
+                saveCachedEntry(res.version || '', res.data);
+              }
+              renderReports();
+              showToast('AI 리포트 설정을 저장했습니다.');
+            })
+            .catch(function (err) {
+              btnSaveAiConfig.disabled = false;
+              btnSaveAiConfig.textContent = '설정 저장';
+              showToast('설정 저장 실패: ' + err.message);
+            });
+        });
+      }
+
+      var btnGenNow = document.getElementById('btnGenerateReportNow');
+      if (btnGenNow) {
+        btnGenNow.addEventListener('click', function () {
+          btnGenNow.disabled = true;
+          btnGenNow.textContent = 'AI 분석 중...';
+          apiPost({ action: 'generateReport' })
+            .then(function (res) {
+              btnGenNow.textContent = '✨ 지금 리포트 생성';
+              if (!res || !res.ok) throw new Error((res && res.error) || '리포트 생성 실패');
+              if (res.data) {
+                state.data = res.data;
+                saveCachedEntry(res.version || '', res.data);
+              }
+              renderReports();
+              showToast('새 AI 주간 리포트가 추가되었습니다.');
+            })
+            .catch(function (err) {
+              btnGenNow.disabled = false;
+              btnGenNow.textContent = '✨ 지금 리포트 생성';
+              showToast('생성 실패: ' + err.message);
+            });
+        });
+      }
+
+      var btnCopyPrompt = document.getElementById('btnCopyAiPrompt');
+      if (btnCopyPrompt) {
+        btnCopyPrompt.addEventListener('click', function () {
+          var promptText = [
+            '매주 일요일 오후 9시경 내 구글 스프레드시트 [시트 이름 입력]의 주간 리포트를 작성해 줘.',
+            '1) 실행 전 주간_리포트 탭 L1 셀(자동 리포트 스위치)이 TRUE일 때만 실행해 줘.',
+            '2) 지출_입력, 수입_입력, 설정_카테고리 탭에서 최근 7일 데이터를 집계하고, 기존 6개 탭과 1행 수식은 절대 수정하지 마.',
+            '3) 주간_리포트 탭 맨 아래 새 행(A~I열)에 [리포트 일자(YYYY-MM-DD) | 분석 기간 | 주간 수입 | 주간 생활비 | 주간 고정비 | 주간 총지출(=D행+E행) | 당월 생활비 잔액 | 최다 지출 카테고리 | 핵심 분석 및 절약 포인트] 순서로 추가해 줘. (같은 기간 중복 추가 금지)',
+            '4) 자세한 양식은 저장소의 AI_REPORT_PROMPT.md 가이드를 참고해 줘.'
+          ].join('\n');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(promptText)
+              .then(function () { showToast('대화형 AI용 프롬프트를 복사했습니다.'); })
+              .catch(function () { showToast('복사에 실패했습니다. README 가이드를 참고해 주세요.'); });
+          } else {
+            showToast('이 브라우저에서는 자동 복사가 지원되지 않습니다.');
+          }
+        });
+      }
+
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
           navigator.serviceWorker.register('./sw.js').catch(function () {});
         });
       }
 
+      var sShowReportsEl = document.getElementById('sShowReports');
+      if (sShowReportsEl) {
+        sShowReportsEl.addEventListener('change', function () {
+          state.showReportsTab = !!sShowReportsEl.checked;
+          if (state.apiUrl) {
+            try { localStorage.setItem(CFG_KEY, JSON.stringify({ apiUrl: state.apiUrl, token: state.token, showReportsTab: state.showReportsTab })); } catch (e) {}
+          }
+          applyReportsTabVisibility();
+          showToast(state.showReportsTab ? '리포트 탭을 표시합니다.' : '리포트 탭을 숨겼습니다.');
+        });
+      }
+
       loadConfig();
+      applyReportsTabVisibility();
       loadData();
     })();
   </script>
