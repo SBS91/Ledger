@@ -26,7 +26,7 @@ Google 스프레드시트를 개인 데이터베이스로 쓰고, **iPhone·Mac�
 ## 설치 및 시작하기 (약 5분)
 
 ### 1단계. 가계부 스프레드시트 사본 만들기
-1. 배포자가 공유한 **가계부 템플릿 사본 링크(`/copy`)**를 열어 본인 Google 드라이브로 사본을 만듭니다.
+1. 배포자가 공유한 **가계부 템플릿 사본 링크(`[/copy](https://docs.google.com/spreadsheets/d/1vetnACP9UD4boTpXCwpsfs7-zS1bFY0pqzBl8mWGgAk/copy)`)**를 열어 본인 Google 드라이브로 사본을 만듭니다.
    > **배포자 안내**: 본인 시트에서 `지출_입력`·`수입_입력`의 2행 이후 데이터와 `주간_리포트`의 기존 리포트 행만 비운 뒤(1행의 `ARRAYFORMULA` 수식은 유지), 시트 공유를 **"링크가 있는 모든 사용자 — 뷰어"**로 설정하고 URL 끝의 `/edit`를 `/copy`로 바꿔 공유하세요.
 
 ### 2단계. Google Apps Script 웹 앱 배포
