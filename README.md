@@ -11,7 +11,7 @@ Google 스프레드시트를 개인 데이터베이스로 쓰고, **iPhone·Mac�
 
 ![웹앱 미리보기](docs/preview.png)
 
-> **라이브 데모 체험**: 이 저장소가 GitHub Pages에 올라가면 `demo.html` 주소(`https://<GitHub아이디>.github.io/<저장소이름>/demo.html`)에서 Google 시트 연결 없이도 예시 데이터로 모든 탭(달력·수정·추세·차계부·소비분석·리포트·예산)을 직접 눌러 볼 수 있습니다.
+> **라이브 데모 체험**: 이 저장소가 GitHub Pages에 올라가면 `demo.html` [주소](https://sbs91.github.io/Ledger/demo.html)에서 Google 시트 연결 없이도 예시 데이터로 모든 탭(달력·수정·추세·차계부·소비분석·리포트·예산)을 직접 눌러 볼 수 있습니다.
 
 ## 시스템 구조
 
@@ -34,8 +34,7 @@ Google 스프레드시트를 개인 데이터베이스로 쓰고, **iPhone·Mac�
 ## 설치 및 시작하기 (약 5분)
 
 ### 1단계. 가계부 스프레드시트 사본 만들기
-1. 배포자가 공유한 **가계부 템플릿 사본 링크(`/copy`)**를 열어 본인 Google 드라이브로 사본을 만듭니다.
-   > **배포자 안내**: 본인 시트에서 `지출_입력`·`수입_입력`의 2행 이후 데이터와 `주간_리포트`의 기존 리포트 행만 비운 뒤(1행의 `ARRAYFORMULA` 수식은 유지), 시트 공유를 **"링크가 있는 모든 사용자 — 뷰어"**로 설정하고 URL 끝의 `/edit`를 `/copy`로 바꿔 공유하세요.
+1. 배포자가 공유한 **가계부 템플릿 사본 [링크](https://docs.google.com/spreadsheets/d/1vetnACP9UD4boTpXCwpsfs7-zS1bFY0pqzBl8mWGgAk/copy)**를 열어 본인 Google 드라이브로 사본을 만듭니다.
 
 ### 2단계. Google Apps Script 웹 앱 배포
 1. 복사한 스프레드시트 상단 메뉴에서 **확장 프로그램 → Apps Script**를 엽니다. (`Code.gs`가 템플릿 시트에 이미 포함되어 있습니다.)
@@ -51,7 +50,7 @@ Google 스프레드시트를 개인 데이터베이스로 쓰고, **iPhone·Mac�
 5. 배포 완료 후 표시되는 **웹 앱 URL (`https://script.google.com/macros/s/.../exec`)**을 복사해 둡니다.
 
 ### 3단계. 웹앱 접속 및 초기 연결
-1. 배포된 웹앱 주소(GitHub Pages URL)로 접속합니다.
+1. [배포된 웹앱 주소](https://sbs91.github.io/Ledger/)로 접속합니다.
    * 공용 주소 그대로 사용해도 각 기기에 따로 저장되므로 데이터가 섞이지 않습니다.
    * 직접 호스팅하고 싶다면 이 저장소를 **Fork**한 뒤 **Settings → Pages → Branch: `main` (root)**로 활성화하세요.
 2. 최초 연결 화면에 2단계에서 복사한 **웹 앱 URL**과 **비밀번호(`API_SECRET`)**를 입력하고 저장하면 바로 가계부가 열립니다.
@@ -103,7 +102,7 @@ AI 리포트는 선택 기능입니다. 사용하지 않으실 경우 웹앱 우
 ├── index.html             # 모바일/PC 반응형 PWA 프론트엔드
 ├── sw.js                  # 오프라인 앱 셸 캐시 Service Worker
 ├── icon.png               # 512x512 앱 아이콘
-├── Code.gs                # Google Apps Script 백엔드 코드 (시트에 붙여넣기)
+├── Code.gs                # Google Apps Script 백엔드 코드
 └── docs/
     └── architecture.png   # 시스템 구조도
 ```
