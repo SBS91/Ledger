@@ -43,7 +43,7 @@ Google 스프레드시트를 개인 데이터베이스로 쓰고, **iPhone·Mac�
 5. 배포 완료 후 표시되는 **웹 앱 URL (`https://script.google.com/macros/s/.../exec`)**을 복사해 둡니다.
 
 ### 3단계. 웹앱 접속 및 초기 연결
-1. 배포된 웹앱 주소(GitHub Pages URL)로 접속합니다.
+1. [배포된 웹앱 주소](https://sbs91.github.io/Ledger/)로 접속합니다.
    * 공용 주소 그대로 사용해도 각 기기에 따로 저장되므로 데이터가 섞이지 않습니다.
    * 직접 호스팅하고 싶다면 이 저장소를 **Fork**한 뒤 **Settings → Pages → Branch: `main` (root)**로 활성화하세요.
 2. 최초 연결 화면에 2단계에서 복사한 **웹 앱 URL**과 **비밀번호(`API_SECRET`)**를 입력하고 저장하면 바로 가계부가 열립니다.
