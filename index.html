@@ -293,6 +293,81 @@
     .ios-switch input:checked + .ios-slider { background-color: #22c55e; }
     .ios-switch input:checked + .ios-slider:before { transform: translateX(20px); }
     .ios-switch input:disabled + .ios-slider { opacity: 0.5; cursor: wait; }
+    /* EV Monthly Efficiency Card */
+    .ev-card {
+      background: var(--surface);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.14) 0%, var(--surface) 50%);
+    }
+    .ev-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ev-title { font-size: 14px; font-weight: 700; color: #e0f2fe; }
+    .ev-sub { font-size: 11px; color: var(--muted); }
+    .ev-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .ev-stat {
+      background: rgba(15, 18, 26, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .ev-stat-label { font-size: 10.5px; color: var(--muted); margin-bottom: 3px; }
+    .ev-stat-val { font-size: 13px; font-weight: 700; color: #f8fafc; }
+    .ev-stat-val.accent { color: #38bdf8; }
+    .ev-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .ev-table th {
+      color: var(--muted);
+      font-weight: 600;
+      text-align: right;
+      padding: 5px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ev-table th:first-child, .ev-table td:first-child { text-align: left; }
+    .ev-table td {
+      padding: 6px 4px;
+      text-align: right;
+      color: #e2e8f0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .ev-table tr:last-child td { border-bottom: 0; }
+    .ev-note {
+      margin-top: 8px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .ev-empty {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+      background: rgba(15, 18, 26, 0.6);
+      border-radius: 10px;
+      padding: 10px 11px;
+    }
+    .odo-hint {
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: #38bdf8;
+      display: none;
+    }
+    .odo-hint.show { display: block; }
     .nav-btn {
       background: transparent;
       border: 0;
@@ -888,6 +963,7 @@
           <span class="report-top-sub">시트 주간_리포트 탭과 실시간 연동</span>
           <a class="report-doc-link" id="btnOpenReportDoc" href="https://docs.google.com/document/d/14hsz0z-jSpm994tzYeCTFtvf0jFykNad-GPaWPnTHBY/edit" target="_blank" rel="noopener noreferrer">누적 문서 ↗</a>
         </div>
+        <div id="evReportBox"></div>
         <div id="reportsList"></div>
       </section>
 
@@ -1014,6 +1090,7 @@
         <div class="field">
           <label for="fDesc">상세설명</label>
           <input type="text" id="fDesc" placeholder="메모 (선택)" />
+          <div class="odo-hint" id="fOdoHint"></div>
         </div>
         <button type="submit" class="submit-btn" id="btnSaveTx">저장하기</button>
       </form>
@@ -1686,6 +1763,229 @@
         }
       }
 
+      function extractOdometerKm(desc) {
+        var text = String(desc || '').trim();
+        if (!text) return null;
+        var cleaned = text.replace(/\b\d{4}[-\.\/]\d{1,2}[-\.\/]\d{1,2}\b/g, ' ');
+        var unitMatch = cleaned.match(/(\d{1,3}(?:,\d{3})+|\d{3,7})\s*(?:km|KM|Km|킬로)/);
+        if (unitMatch) {
+          var v1 = Number(unitMatch[1].replace(/,/g, ''));
+          if (v1 >= 100 && v1 <= 999999) return v1;
+        }
+        var numMatches = cleaned.match(/\b(\d{1,3}(?:,\d{3})+|\d{4,6})\b/g);
+        if (numMatches) {
+          for (var i = 0; i < numMatches.length; i++) {
+            var v2 = Number(numMatches[i].replace(/,/g, ''));
+            if (v2 >= 1000 && v2 <= 999999) return v2;
+          }
+        }
+        return null;
+      }
+
+      function isEvChargeTx(t) {
+        if (!t || t.type !== 'expense') return false;
+        var cat = String(t.category || '');
+        var sub = String(t.subCategory || '');
+        var desc = String(t.description || '');
+        var combined = cat + ' ' + sub + ' ' + desc;
+        if (combined.indexOf('충전') !== -1 || combined.indexOf('주유') !== -1) return true;
+        if (cat === '교통' && extractOdometerKm(desc) !== null) return true;
+        return false;
+      }
+
+      function computeEvMonthlyStats() {
+        var txs = (state.data && Array.isArray(state.data.transactions)) ? state.data.transactions : [];
+        var evList = [];
+        for (var i = 0; i < txs.length; i++) {
+          var t = txs[i];
+          if (!isEvChargeTx(t)) continue;
+          evList.push({
+            date: t.date,
+            ym: t.date.slice(0, 7),
+            rowNum: t.rowNum || i,
+            amount: Number(t.amount) || 0,
+            odo: extractOdometerKm(t.description)
+          });
+        }
+        evList.sort(function (a, b) {
+          if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+          return a.rowNum - b.rowNum;
+        });
+
+        // 1) 월별 충전비 합계 + 유효한 최대 누적 주행거리(이전보다 역전된 오타 값은 무시)
+        var byMonth = {};
+        var months = [];
+        var runningMaxOdo = null;
+        var baselineIdx = -1;
+
+        for (var j = 0; j < evList.length; j++) {
+          var item = evList[j];
+          if (!byMonth[item.ym]) {
+            byMonth[item.ym] = { ym: item.ym, cost: 0, count: 0, endOdo: null, odoCount: 0, firstOdoIdx: -1, lastOdoIdx: -1 };
+            months.push(item.ym);
+          }
+          var m = byMonth[item.ym];
+          m.cost += item.amount;
+          m.count += 1;
+
+          if (item.odo !== null) {
+            // 역전/오타 방어: 직전 최대 거리계보다 크거나 같을 때만 유효 처리
+            if (runningMaxOdo === null || item.odo >= runningMaxOdo) {
+              runningMaxOdo = item.odo;
+              if (baselineIdx === -1) baselineIdx = j;
+              if (m.firstOdoIdx === -1) m.firstOdoIdx = j;
+              m.lastOdoIdx = j;
+              m.endOdo = item.odo;
+              m.odoCount += 1;
+            }
+          }
+        }
+
+        months.sort();
+
+        // 2) 간헐 입력(월 1회 또는 격월 입력) 보정:
+        //    직전 유효 거리계 기록 시점(prevAnchorIdx) 이후 ~ 현재 월 마지막 거리계 시점(lastOdoIdx)까지의
+        //    구간 주행거리와 해당 구간의 충전비 합계(건너뛴 달 포함)로 100km당 충전비 계산
+        var prevAnchorIdx = -1;
+        var prevAnchorOdo = null;
+        var skippedCostMonths = 0;
+        var rows = [];
+
+        for (var k = 0; k < months.length; k++) {
+          var rec = byMonth[months[k]];
+          var dist = null;
+          var spanCost = rec.cost;
+          var costPer100 = null;
+          var statusNote = '';
+
+          if (rec.endOdo !== null) {
+            if (prevAnchorIdx === -1) {
+              // 최초 기준점이 이 달에 처음 등록됨
+              if (rec.odoCount >= 2 && rec.lastOdoIdx > rec.firstOdoIdx) {
+                var firstOdoVal = evList[rec.firstOdoIdx].odo;
+                if (rec.endOdo > firstOdoVal) {
+                  dist = rec.endOdo - firstOdoVal;
+                  // 최초 기준점 당일 충전비는 기준점 이전 주행분이므로 제외하고 이후 구간 충전비만 합산
+                  spanCost = 0;
+                  for (var x = rec.firstOdoIdx + 1; x <= rec.lastOdoIdx; x++) {
+                    spanCost += evList[x].amount;
+                  }
+                  costPer100 = dist > 0 ? Math.round((spanCost / dist) * 100) : null;
+                  statusNote = '초기 기준점 이후 집계';
+                }
+              } else {
+                statusNote = '기준점 등록됨';
+              }
+            } else {
+              // 직전 기준점 이후 구간 주행거리 및 구간 충전비(건너뛴 달 포함) 계산
+              if (rec.endOdo > prevAnchorOdo) {
+                dist = rec.endOdo - prevAnchorOdo;
+                spanCost = 0;
+                for (var y = prevAnchorIdx + 1; y <= rec.lastOdoIdx; y++) {
+                  spanCost += evList[y].amount;
+                }
+                costPer100 = dist > 0 ? Math.round((spanCost / dist) * 100) : null;
+                if (skippedCostMonths > 0) {
+                  statusNote = (skippedCostMonths + 1) + '개월 구간 합산';
+                }
+              }
+            }
+            prevAnchorIdx = rec.lastOdoIdx;
+            prevAnchorOdo = rec.endOdo;
+            skippedCostMonths = 0;
+          } else if (prevAnchorIdx !== -1) {
+            skippedCostMonths += 1;
+            statusNote = '다음 입력 시 합산';
+          }
+
+          rows.push({
+            ym: rec.ym,
+            cost: rec.cost,
+            spanCost: spanCost,
+            count: rec.count,
+            endOdo: rec.endOdo,
+            dist: dist,
+            costPer100: costPer100,
+            statusNote: statusNote
+          });
+        }
+        return rows;
+      }
+
+      function renderEvReport() {
+        var box = document.getElementById('evReportBox');
+        if (!box) return;
+        var rows = computeEvMonthlyStats();
+        if (!rows.length) {
+          box.innerHTML = '<div class="ev-card"><div class="ev-head"><span class="ev-title">⛽ 월별 충전/주유 · 주행 효율</span></div><div class="ev-empty">교통 → 충전/주유 입력 시 <strong>상세설명(메모)</strong>에 누적 주행거리(예: <code>45230</code>)를 적어 두시면 월별 주행거리와 100km당 비용이 자동 계산됩니다.</div></div>';
+          return;
+        }
+        var recent = rows.slice(-6).reverse();
+        // 상단 요약은 최신 월(또는 직전 유효 계산 월) 기준 표시
+        var cur = recent[0];
+        var distText = cur.dist !== null
+          ? fmt(cur.dist) + ' km'
+          : (cur.statusNote || (cur.endOdo !== null ? '기준점 등록' : '미입력'));
+        var per100Text = cur.costPer100 !== null ? fmtW(cur.costPer100) : '-';
+
+        var out = [];
+        out.push('<div class="ev-card">');
+        out.push('<div class="ev-head"><span class="ev-title">⛽ 월별 충전/주유 · 주행 효율</span><span class="ev-sub num">' + escapeHtml(cur.ym) + ' 기준</span></div>');
+        out.push('<div class="ev-grid">');
+        out.push('<div class="ev-stat"><div class="ev-stat-label">구간 주행거리</div><div class="ev-stat-val num">' + escapeHtml(distText) + '</div></div>');
+        out.push('<div class="ev-stat"><div class="ev-stat-label">월 충전/주유비</div><div class="ev-stat-val c-red num">' + fmtW(cur.cost) + '</div></div>');
+        out.push('<div class="ev-stat"><div class="ev-stat-label">100km당 비용</div><div class="ev-stat-val accent num">' + escapeHtml(per100Text) + '</div></div>');
+        out.push('</div>');
+
+        out.push('<table class="ev-table"><thead><tr><th>연월</th><th>주행거리</th><th>충전/주유비</th><th>100km당</th></tr></thead><tbody>');
+        for (var i = 0; i < recent.length; i++) {
+          var r = recent[i];
+          var dCell = r.dist !== null
+            ? fmt(r.dist) + ' km'
+            : (r.endOdo !== null ? fmt(r.endOdo) + ' km (기준)' : (r.statusNote || '-'));
+          var pCell = r.costPer100 !== null ? fmtW(r.costPer100) : '-';
+          out.push('<tr>');
+          out.push('<td class="num">' + escapeHtml(r.ym) + '</td>');
+          out.push('<td class="num">' + escapeHtml(dCell) + '</td>');
+          out.push('<td class="num">' + fmtW(r.cost) + '</td>');
+          out.push('<td class="num" style="color:#38bdf8;font-weight:700;">' + escapeHtml(pCell) + '</td>');
+          out.push('</tr>');
+        }
+        out.push('</tbody></table>');
+        var hasAnyOdo = recent.some(function (x) { return x.endOdo !== null; });
+        if (!hasAnyOdo) {
+          out.push('<div class="ev-empty" style="margin-top:8px;">첫 충전/주유 시 <strong>상세설명</strong>에 누적 주행거리(예: <code>45230</code>)를 적으면 기준점으로 등록되고, 이후 월 1회만 적어도 자동 계산됩니다.</div>');
+        } else {
+          out.push('<div class="ev-note">※ 최초 입력은 기준점으로만 저장되며, 월 1회 간헐 입력 시에도 직전 기준점 이후 구간 충전/주유비를 자동 합산해 계산합니다.</div>');
+        }
+        out.push('</div>');
+        box.innerHTML = out.join('');
+      }
+
+      function updateOdoHint() {
+        var descEl = document.getElementById('fDesc');
+        var subEl = document.getElementById('fSub');
+        var hintEl = document.getElementById('fOdoHint');
+        if (!descEl || !hintEl) return;
+        var isTransport = state.modalType === 'expense' && (state.modalCategory === '교통' || String(state.modalCategory || '').indexOf('충전') !== -1 || String(state.modalCategory || '').indexOf('주유') !== -1);
+        var isChargeSub = subEl && String(subEl.value || '').indexOf('충전') !== -1 || String(subEl.value || '').indexOf('주유') !== -1;
+        if (isTransport || isChargeSub) {
+          descEl.placeholder = '충전/주유 시 누적 주행거리 입력 (예: 45230)';
+          var odo = extractOdometerKm(descEl.value);
+          if (odo !== null) {
+            hintEl.textContent = '⛽ 누적 주행거리 ' + fmt(odo) + ' km 자동 인식됨';
+            hintEl.classList.add('show');
+          } else {
+            hintEl.textContent = '';
+            hintEl.classList.remove('show');
+          }
+        } else {
+          descEl.placeholder = '예: 점심 식사, 생필품 등';
+          hintEl.textContent = '';
+          hintEl.classList.remove('show');
+        }
+      }
+
       function syncAutoReportToggleUI(enabled) {
         var chk = document.getElementById('toggleAutoReport');
         var st = document.getElementById('autoReportStatus');
@@ -1707,6 +2007,7 @@
           ? state.data.autoReportEnabled
           : true;
         syncAutoReportToggleUI(isEnabled);
+        renderEvReport();
         var reports = (state.data && Array.isArray(state.data.weeklyReports)) ? state.data.weeklyReports.slice() : null;
         if (reports === null) {
           box.innerHTML = '<div class="report-card"><div class="report-period">리포트 데이터를 불러오는 중입니다</div><div class="report-insight">Apps Script를 v8 코드로 배포한 뒤 우측 상단 새로고침(↻) 버튼을 한 번 눌러 주시면 주간 리포트가 표시됩니다.</div></div>';
@@ -1815,6 +2116,7 @@
         var cats = type === 'income' ? state.data.incomeCategories : state.data.expenseCategories;
         state.modalCategory = cats.length ? cats[0].name : '';
         renderModalChips();
+        updateOdoHint();
         document.getElementById('entryModal').classList.add('open');
       }
 
@@ -1946,6 +2248,14 @@
             });
         });
       }
+      var fDescEl = document.getElementById('fDesc');
+      var fSubEl = document.getElementById('fSub');
+      if (fDescEl) fDescEl.addEventListener('input', updateOdoHint);
+      if (fSubEl) fSubEl.addEventListener('input', updateOdoHint);
+      var catChipsEl = document.getElementById('catChips');
+      if (catChipsEl) catChipsEl.addEventListener('click', function () { setTimeout(updateOdoHint, 0); });
+      var subChipsEl = document.getElementById('subChips');
+      if (subChipsEl) subChipsEl.addEventListener('click', function () { setTimeout(updateOdoHint, 0); });
 
       document.getElementById('calGrid').addEventListener('click', function (e) {
         var cell = e.target.closest('button[data-date]');
