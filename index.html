@@ -299,6 +299,7 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 16px;
       padding: 14px;
+      margin-top: 12px;
       margin-bottom: 12px;
       background: linear-gradient(180deg, rgba(14, 116, 144, 0.14) 0%, var(--surface) 50%);
     }
@@ -534,7 +535,8 @@
     .tx-desc { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-all; }
     .tx-right { text-align: right; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .tx-amt { font-size: 14px; font-weight: 700; }
-    .del-btn {
+    .tx-btns { display: inline-flex; align-items: center; gap: 4px; }
+    .edit-btn, .del-btn {
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--muted);
@@ -542,6 +544,10 @@
       padding: 4px 7px;
       font-size: 11px;
       cursor: pointer;
+    }
+    .edit-btn {
+      border-color: rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
     }
 
     /* Insight Banner */
@@ -911,6 +917,7 @@
             <tbody id="trendTableBody"></tbody>
           </table>
         </div>
+        <div id="evReportBox"></div>
       </section>
 
       <!-- TAB 3: CATEGORIES (소비 원인 분석 리포트: 전월 대비 증감 + 6개월 막대 추세 + 상세 내역 드릴다운) -->
@@ -963,7 +970,6 @@
           <span class="report-top-sub">시트 주간_리포트 탭과 실시간 연동</span>
           <a class="report-doc-link" id="btnOpenReportDoc" href="https://docs.google.com/document/d/14hsz0z-jSpm994tzYeCTFtvf0jFykNad-GPaWPnTHBY/edit" target="_blank" rel="noopener noreferrer">누적 문서 ↗</a>
         </div>
-        <div id="evReportBox"></div>
         <div id="reportsList"></div>
       </section>
 
@@ -1125,6 +1131,7 @@
         selectedTrendCategory: '',
         modalType: 'expense',
         modalCategory: '',
+        editingTx: null,
         budgetScope: 'month',
         budgetStep: 50000,
         editLiving: 0,
@@ -1229,7 +1236,7 @@
         state.isSyncing = !!on;
         var btn = document.getElementById('btnRefresh');
         if (btn) btn.classList.toggle('syncing', state.isSyncing);
-        document.querySelectorAll('.del-btn').forEach(function (b) {
+        document.querySelectorAll('.edit-btn, .del-btn').forEach(function (b) {
           b.disabled = state.isSyncing;
           b.style.opacity = state.isSyncing ? '0.4' : '1';
         });
@@ -1503,7 +1510,10 @@
             '</div>' +
             '<div class="tx-right">' +
               '<span class="tx-amt num ' + colorCls + '">' + sign + fmt(t.amount) + '</span>' +
-              '<button type="button" class="del-btn" ' + (state.isSyncing ? 'disabled style="opacity:0.4" ' : '') + 'data-del-type="' + t.type + '" data-del-row="' + t.rowNum + '" data-del-date="' + t.date + '" data-del-amt="' + t.amount + '" data-del-cat="' + escapeHtml(t.category || '') + '">삭제</button>' +
+              '<span class="tx-btns">' +
+                '<button type="button" class="edit-btn" ' + (state.isSyncing ? 'disabled style="opacity:0.4" ' : '') + 'data-edit-type="' + t.type + '" data-edit-row="' + t.rowNum + '">수정</button>' +
+                '<button type="button" class="del-btn" ' + (state.isSyncing ? 'disabled style="opacity:0.4" ' : '') + 'data-del-type="' + t.type + '" data-del-row="' + t.rowNum + '" data-del-date="' + t.date + '" data-del-amt="' + t.amount + '" data-del-cat="' + escapeHtml(t.category || '') + '">삭제</button>' +
+              '</span>' +
             '</div>';
           wrap.appendChild(row);
         });
@@ -1511,6 +1521,7 @@
 
       // TAB 2: 6-Month SVG Line Chart + 7x4 Aligned Table (월 | 수입 | 생활비 | 고정비)
       function renderTrends() {
+        renderEvReport();
         var months = getRecent6Months();
         state.data.transactions.forEach(function (t) {
           var ym = t.date.slice(0, 7);
@@ -2007,7 +2018,6 @@
           ? state.data.autoReportEnabled
           : true;
         syncAutoReportToggleUI(isEnabled);
-        renderEvReport();
         var reports = (state.data && Array.isArray(state.data.weeklyReports)) ? state.data.weeklyReports.slice() : null;
         if (reports === null) {
           box.innerHTML = '<div class="report-card"><div class="report-period">리포트 데이터를 불러오는 중입니다</div><div class="report-insight">Apps Script를 v8 코드로 배포한 뒤 우측 상단 새로고침(↻) 버튼을 한 번 눌러 주시면 주간 리포트가 표시됩니다.</div></div>';
@@ -2107,14 +2117,39 @@
       // Entry Modal Helpers
       function openModal(type) {
         if (!state.data) return;
+        state.editingTx = null;
         state.modalType = type;
         document.getElementById('modalTitle').textContent = type === 'income' ? '수입 입력' : '지출 입력';
+        document.getElementById('btnSaveTx').textContent = '저장하기';
         document.getElementById('fDate').value = state.selectedDate || state.data.today;
         document.getElementById('fAmount').value = '';
         document.getElementById('fSub').value = '';
         document.getElementById('fDesc').value = '';
         var cats = type === 'income' ? state.data.incomeCategories : state.data.expenseCategories;
         state.modalCategory = cats.length ? cats[0].name : '';
+        renderModalChips();
+        updateOdoHint();
+        document.getElementById('entryModal').classList.add('open');
+      }
+
+      function openEditModal(tx) {
+        if (!state.data || !tx) return;
+        state.editingTx = {
+          type: tx.type,
+          rowNum: tx.rowNum,
+          expectedDate: tx.date,
+          expectedAmount: tx.amount,
+          expectedCategory: tx.category || ''
+        };
+        state.modalType = tx.type;
+        document.getElementById('modalTitle').textContent = tx.type === 'income' ? '수입 수정' : '지출 수정';
+        document.getElementById('btnSaveTx').textContent = '수정 저장';
+        document.getElementById('fDate').value = tx.date || state.selectedDate || state.data.today;
+        document.getElementById('fAmount').value = tx.amount ? Number(tx.amount).toLocaleString('ko-KR') : '';
+        document.getElementById('fSub').value = tx.subCategory || '';
+        document.getElementById('fDesc').value = tx.description || '';
+        var cats = tx.type === 'income' ? state.data.incomeCategories : state.data.expenseCategories;
+        state.modalCategory = tx.category || (cats.length ? cats[0].name : '');
         renderModalChips();
         updateOdoHint();
         document.getElementById('entryModal').classList.add('open');
@@ -2279,6 +2314,23 @@
       });
 
       document.getElementById('dayDetailList').addEventListener('click', function (e) {
+        var editBtn = e.target.closest('button[data-edit-row]');
+        if (editBtn && !state.isSyncing) {
+          var eType = editBtn.dataset.editType;
+          var eRow = Number(editBtn.dataset.editRow);
+          var found = null;
+          if (state.data && Array.isArray(state.data.transactions)) {
+            for (var i = 0; i < state.data.transactions.length; i++) {
+              var tx = state.data.transactions[i];
+              if (tx.type === eType && Number(tx.rowNum) === eRow) {
+                found = tx;
+                break;
+              }
+            }
+          }
+          if (found) openEditModal(found);
+          return;
+        }
         var btn = e.target.closest('button[data-del-row]');
         if (!btn || state.isSyncing) return;
         var type = btn.dataset.delType;
@@ -2402,11 +2454,13 @@
         if (!b) return;
         state.modalCategory = b.dataset.cat;
         renderModalChips();
+        updateOdoHint();
       });
       document.getElementById('fSubChips').addEventListener('click', function (e) {
         var b = e.target.closest('button[data-sub]');
         if (!b) return;
         document.getElementById('fSub').value = b.dataset.sub;
+        updateOdoHint();
       });
 
       document.getElementById('entryForm').addEventListener('submit', function (e) {
@@ -2426,8 +2480,30 @@
           description: document.getElementById('fDesc').value.trim()
         };
 
-        apiPost({ action: 'add', payload: payload })
+        var isEdit = !!state.editingTx;
+        var reqBody = isEdit
+          ? {
+              action: 'update',
+              type: state.editingTx.type,
+              rowNum: state.editingTx.rowNum,
+              expectedDate: state.editingTx.expectedDate,
+              expectedAmount: state.editingTx.expectedAmount,
+              expectedCategory: state.editingTx.expectedCategory,
+              payload: payload
+            }
+          : { action: 'add', payload: payload };
+
+        apiPost(reqBody)
           .then(function (res) {
+            if (res && res.conflict && res.data) {
+              applyDataToUI(res.version || '', res.data, false);
+              state.editingTx = null;
+              saveBtn.disabled = false;
+              saveBtn.textContent = '저장하기';
+              closeModal();
+              showToast('다른 기기 변경 감지: 수정 취소 후 최신화됨');
+              return;
+            }
             if (!res || !res.ok) throw new Error((res && res.error) || '저장 실패');
             state.data = res.data;
             saveCachedEntry(res.version || '', res.data);
@@ -2435,16 +2511,17 @@
             var p = payload.date.split('-').map(Number);
             state.viewYear = p[0];
             state.viewMonth = p[1];
+            state.editingTx = null;
             saveBtn.disabled = false;
             saveBtn.textContent = '저장하기';
             closeModal();
             renderAll();
-            showToast('시트에 저장되었습니다.');
+            showToast(isEdit ? '내역을 수정했습니다.' : '시트에 저장되었습니다.');
           })
           .catch(function (err) {
             saveBtn.disabled = false;
-            saveBtn.textContent = '저장하기';
-            showToast('저장 실패: ' + err.message);
+            saveBtn.textContent = isEdit ? '수정 저장' : '저장하기';
+            showToast((isEdit ? '수정 실패: ' : '저장 실패: ') + err.message);
           });
       });
 
