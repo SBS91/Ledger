@@ -11,7 +11,7 @@ Google 스프레드시트를 개인 데이터베이스로 쓰고, **iPhone·Mac�
 
 ![웹앱 미리보기](docs/preview.png)
 
-> **라이브 데모 체험**: 이 저장소가 GitHub Pages에 올라가면 `demo.html` [주소](https://sbs91.github.io/Ledger/demo.html)에서 Google 시트 연결 없이도 예시 데이터로 모든 탭(달력·수정·추세·차계부·소비분석·리포트·예산)을 직접 눌러 볼 수 있습니다.
+> [데모](https://sbs91.github.io/Ledger/demo.html)에서 Google 시트 연결 없이도 예시 데이터로 모든 탭(달력·수정·추세·차계부·소비분석·리포트·예산)을 직접 눌러 볼 수 있습니다.
 
 ## 시스템 구조
 
