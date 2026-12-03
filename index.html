@@ -874,6 +874,188 @@
     }
     .cal-grid.slide-left { animation: calSlideLeft 0.18s ease-out; }
     .cal-grid.slide-right { animation: calSlideRight 0.18s ease-out; }
+    /* Sync Queue Status Pill */
+    .sync-queue-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      cursor: pointer;
+    }
+    .sync-queue-bar.show { display: flex; }
+    .sync-queue-bar.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+    .badge.pending {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    /* Fixed Batch Button */
+    .mini-pill-btn {
+      margin-left: 6px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      background: rgba(192, 132, 252, 0.14);
+      color: #d8b4fe;
+      cursor: pointer;
+      vertical-align: middle;
+    }
+    /* Search & Fixed Copy Modal Lists */
+    .search-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 8px 2px;
+    }
+    .search-list, .fixed-copy-list {
+      max-height: 46vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .search-item {
+      background: rgba(15, 18, 26, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .fixed-item {
+      background: rgba(15, 18, 26, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .fixed-item label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .fixed-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #a855f7;
+      flex-shrink: 0;
+    }
+    .fixed-date-mode {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .fixed-date-mode button {
+      flex: 1;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fixed-date-mode button.active {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: rgba(168, 85, 247, 0.5);
+      color: #e9d5ff;
+    }
+    /* Calendar fixed 3-row alignment + subtle gray fixed cost */
+    .cal-cell { min-height: 62px; justify-content: flex-start; }
+    .amt-line { min-height: 13px; line-height: 13px; }
+    .amt-line.placeholder { visibility: hidden; }
+    .c-fixed-muted { color: #64748b; }
+
+    /* Budget Tab Collapsible Fixed Cost Manager */
+    .fixed-acc {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .fixed-acc > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .fixed-acc > summary::-webkit-details-marker { display: none; }
+    .fixed-acc-body {
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    .ft-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .ft-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(15, 18, 26, 0.72);
+      border: 1px solid var(--border);
+    }
+    .ft-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .ft-form {
+      background: rgba(15, 18, 26, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+    .ft-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .ft-form input, .ft-form select {
+      width: 100%;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 12.5px;
+      box-sizing: border-box;
+    }
+    .ft-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -885,6 +1067,7 @@
     </div>
     <div style="display:flex; gap:6px; align-items:center;">
       <button class="today-pill" id="btnToday" type="button">오늘</button>
+      <button class="icon-btn" id="btnSearch" type="button" title="내역 검색">🔍</button>
       <button class="icon-btn" id="btnRefresh" type="button" title="새로고침">↻</button>
       <button class="icon-btn" id="btnSettings" type="button" title="연결 설정">⚙</button>
     </div>
@@ -896,7 +1079,7 @@
       <section id="setupView" class="hidden">
         <div class="setup-card">
           <div class="setup-head">
-            <h2 class="setup-title">가계부 시트 연결 <span style="font-size:11px;font-weight:600;color:var(--muted);">v20</span></h2>
+            <h2 class="setup-title">가계부 시트 연결 <span style="font-size:11px;font-weight:600;color:var(--muted);">v22</span></h2>
             <button type="button" class="icon-btn hidden" id="btnCloseSetup" title="닫기">✕</button>
           </div>
           <p class="setup-sub">최초 1회만 입력하면 현재 기기에 저장됩니다. (GitHub 코드에는 주소와 비밀번호가 저장되지 않습니다.)</p>
@@ -927,21 +1110,27 @@
 
       <div id="loadingBox" class="loading hidden">가계부 데이터를 불러오는 중입니다...</div>
 
+      <!-- Background Sync Queue Status Bar -->
+      <div class="sync-queue-bar" id="syncQueueBar" role="button" tabindex="0">
+        <span id="syncQueueText">동기화 중...</span>
+        <span style="font-size:11px;opacity:0.85;">탭하여 재시도</span>
+      </div>
+
       <!-- TAB 1: CALENDAR HOME -->
       <section id="tab-home" class="hidden">
         <div class="summary-card">
           <div class="summary-top num">
             <div class="stat-box">
-              <div class="stat-label">수입</div>
+              <div class="stat-label">총수입</div>
               <div class="stat-val c-blue" id="sumIncome">₩0</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">지출(생활비)</div>
+              <div class="stat-label">생활비</div>
               <div class="stat-val c-red" id="sumLiving">₩0</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">고정비</div>
-              <div class="stat-val c-purple" id="sumFixed">₩0</div>
+              <div class="stat-label">월 잔액</div>
+              <div class="stat-val c-green" id="sumNet">₩0</div>
             </div>
           </div>
           <div class="budget-rows num">
@@ -950,13 +1139,6 @@
               <span>
                 <span class="budget-nums" id="livingBudgetText">예산 ₩0</span>
                 <span class="budget-rem" id="livingRemText">잔액 ₩0</span>
-              </span>
-            </div>
-            <div class="budget-row">
-              <span class="budget-name"><span class="dot" style="background:var(--purple)"></span>고정비 예산</span>
-              <span>
-                <span class="budget-nums" id="fixedBudgetText">예산 ₩0</span>
-                <span class="budget-rem" id="fixedRemText">잔액 ₩0</span>
               </span>
             </div>
           </div>
@@ -988,7 +1170,7 @@
           <div class="chart-legend">
             <span class="legend-item"><span class="dot" style="background:var(--blue)"></span>수입</span>
             <span class="legend-item"><span class="dot" style="background:var(--red)"></span>생활비</span>
-            <span class="legend-item"><span class="dot" style="background:var(--purple)"></span>고정비</span>
+            
           </div>
           <div id="trendChartWrap"></div>
         </div>
@@ -1004,7 +1186,7 @@
                 <th>월</th>
                 <th class="c-blue">수입</th>
                 <th class="c-red">생활비</th>
-                <th class="c-purple">고정비</th>
+                <th class="c-green">월 잔액</th>
               </tr>
             </thead>
             <tbody id="trendTableBody"></tbody>
@@ -1134,24 +1316,40 @@
           </div>
         </div>
 
-        <div class="budget-ctrl-card">
-          <div class="budget-ctrl-top">
-            <span class="budget-name" style="font-size:14px;"><span class="dot" style="background:var(--purple)"></span>고정비 예산</span>
-            <span class="budget-big-val c-purple num" id="editFixedVal">₩0</span>
-          </div>
-          <div class="slider-row">
-            <button type="button" class="step-btn" id="btnFixedMinus">−</button>
-            <input type="range" class="budget-slider fixed" id="sliderFixed" min="0" max="3000000" step="10000" value="0" />
-            <button type="button" class="step-btn" id="btnFixedPlus">＋</button>
-          </div>
-          <div class="budget-meta num">
-            <span>₩0</span>
-            <span id="fixedCurSpendHint">당월 고정비 ₩0</span>
-            <span id="fixedMaxLabel">₩3,000,000</span>
-          </div>
-        </div>
+        <button type="button" class="submit-btn" id="btnSaveBudget">생활비 예산 저장</button>
 
-        <button type="button" class="submit-btn" id="btnSaveBudget">예산 저장하기</button>
+        <details class="fixed-acc" id="fixedManagerAcc">
+          <summary>
+            <span>🔁 고정비 관리</span>
+            <span id="fixedAccBadge" style="font-size:11.5px;color:var(--muted);font-weight:600;">목록 열기 ▾</span>
+          </summary>
+          <div class="fixed-acc-body">
+            <div class="ft-list" id="fixedTemplateList"></div>
+            <div class="ft-form">
+              <div style="font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:8px;">+ 정기 고정비 추가</div>
+              <div class="ft-form-grid">
+                <input type="text" id="ftName" placeholder="항목명 (예: 통신비)" />
+                <input type="text" id="ftAmount" inputmode="numeric" placeholder="금액 (원)" />
+              </div>
+              <div class="ft-form-grid">
+                <input type="date" id="ftStartDate" title="시작 일자" />
+                <select id="ftCycle" title="반복 주기">
+                  <option value="monthly">매월 반복</option>
+                  <option value="bimonthly">2개월마다</option>
+                  <option value="quarterly">분기별 (3개월)</option>
+                  <option value="yearly">매년 반복</option>
+                </select>
+              </div>
+              <div class="ft-actions">
+                <button type="button" class="ai-btn primary" id="btnAddFixedTemplate">+ 목록에 추가</button>
+              </div>
+            </div>
+            <div class="ft-actions">
+              <button type="button" class="ai-btn" id="btnApplyTemplatesMonth">이번 달 고정비 일괄 반영</button>
+              <button type="button" class="ai-btn subtle" id="btnOpenFixedCopy">전달 내역에서 불러오기</button>
+            </div>
+          </div>
+        </details>
       </section>
     </div>
   </main>
@@ -1229,6 +1427,50 @@
     </div>
   </div>
 
+  <!-- Search Bottom Sheet Modal -->
+  <div class="modal-backdrop" id="searchModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">내역 검색</div>
+        <button class="icon-btn" id="btnCloseSearch" type="button">✕</button>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <input type="text" id="searchInput" placeholder="메모, 카테고리, 세부카테고리, 금액 검색..." autocomplete="off" />
+      </div>
+      <div class="seg-toggle" style="margin-bottom:4px;">
+        <button type="button" class="seg-btn active" data-stype="all">전체</button>
+        <button type="button" class="seg-btn" data-stype="expense">지출</button>
+        <button type="button" class="seg-btn" data-stype="income">수입</button>
+      </div>
+      <div class="search-meta">
+        <span id="searchCountText">0건</span>
+        <span class="num" id="searchSumText">합계 ₩0</span>
+      </div>
+      <div class="search-list" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Fixed Cost Monthly Batch Copy Modal -->
+  <div class="modal-backdrop" id="fixedCopyModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title" id="fixedCopyTitle">고정비 일괄 등록</div>
+        <button class="icon-btn" id="btnCloseFixedCopy" type="button">✕</button>
+      </div>
+      <p class="setup-sub" id="fixedCopySub" style="margin-bottom:10px;">전달 고정비 내역을 불러와 이번 달에 한 번에 등록합니다.</p>
+      <div class="fixed-date-mode">
+        <button type="button" class="active" data-fdatemode="keep">기존 결제일 유지</button>
+        <button type="button" data-fdatemode="first">모두 1일로 통일</button>
+      </div>
+      <div class="fixed-copy-list" id="fixedCopyList"></div>
+      <div class="search-meta" style="margin-top:10px;">
+        <span id="fixedCopyCountText">선택 0건</span>
+        <span class="num c-purple" id="fixedCopySumText" style="font-weight:700;">합계 ₩0</span>
+      </div>
+      <button type="button" class="submit-btn" id="btnSubmitFixedCopy" style="background:#7e22ce;">선택 항목 일괄 등록</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1237,6 +1479,7 @@
 
       var CFG_KEY = 'ledger_gh_pages_cfg_v1';
       var CACHE_KEY = 'ledger_gh_pages_cache_v1';
+      var QUEUE_KEY = 'ledger_gh_pages_queue_v1';
       var CAT_COLORS = [
         '#f43f5e', '#3b82f6', '#a855f7', '#f59e0b',
         '#10b981', '#ec4899', '#06b6d4', '#84cc16', '#94a3b8'
@@ -1259,6 +1502,12 @@
         modalType: 'expense',
         modalCategory: '',
         editingTx: null,
+        pendingQueue: [],
+        queueRunning: false,
+        queueError: false,
+        searchType: 'all',
+        fixedDateMode: 'keep',
+        fixedCandidates: [],
         budgetScope: 'month',
         budgetStep: 50000,
         editLiving: 0,
@@ -1381,7 +1630,7 @@
         if (state.setupOpen) titleEl.textContent = '연결 설정';
         else if (state.activeTab === 'home') titleEl.textContent = state.viewMonth + '월 ' + state.viewYear;
         else if (state.activeTab === 'trends') titleEl.textContent = '추세 (최근 6개월)';
-        else if (state.activeTab === 'categories') titleEl.textContent = '소비 분석';
+        else if (state.activeTab === 'categories') titleEl.textContent = '생활비 소비 분석';
         else if (state.activeTab === 'reports') titleEl.textContent = '주간 리포트';
         else if (state.activeTab === 'budget') titleEl.textContent = '예산 설정';
       }
@@ -1424,9 +1673,181 @@
         return fetch(state.apiUrl, {
           method: 'POST',
           redirect: 'follow',
+          keepalive: true,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(bodyObj)
         }).then(function (r) { return r.json(); });
+      }
+
+      function makeClientId() {
+        return 'cid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function loadPendingQueue() {
+        try {
+          var raw = localStorage.getItem(QUEUE_KEY);
+          var arr = raw ? JSON.parse(raw) : [];
+          state.pendingQueue = Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          state.pendingQueue = [];
+        }
+        updateSyncQueueUI();
+      }
+
+      function savePendingQueue() {
+        try {
+          localStorage.setItem(QUEUE_KEY, JSON.stringify(state.pendingQueue));
+        } catch (e) {}
+        updateSyncQueueUI();
+      }
+
+      function updateSyncQueueUI() {
+        var bar = document.getElementById('syncQueueBar');
+        var txt = document.getElementById('syncQueueText');
+        if (!bar || !txt) return;
+        var n = state.pendingQueue.length;
+        if (n === 0) {
+          bar.classList.remove('show', 'warn');
+          return;
+        }
+        bar.classList.add('show');
+        bar.classList.toggle('warn', !!state.queueError);
+        if (state.queueError) {
+          txt.textContent = '오프라인/동기화 대기 ' + n + '건 (자동 재시도 예정)';
+        } else {
+          txt.textContent = '시트 동기화 중 ' + n + '건...';
+        }
+      }
+
+      function inferBudgetType(type, category) {
+        if (type === 'income') return '수입';
+        if (state.data && Array.isArray(state.data.expenseCategories)) {
+          for (var i = 0; i < state.data.expenseCategories.length; i++) {
+            if (state.data.expenseCategories[i].name === category) {
+              return state.data.expenseCategories[i].budgetType || '생활비';
+            }
+          }
+        }
+        return (category === '고정비' || category === '주거/통신') ? '고정비' : '생활비';
+      }
+
+      function applyQueueItemLocally(dataObj, qItem) {
+        if (!dataObj || !Array.isArray(dataObj.transactions)) return;
+        var req = qItem.body || {};
+        if (req.action === 'add' && req.payload) {
+          var p = req.payload;
+          dataObj.transactions.push({
+            rowNum: qItem.tempRowNum || -Math.floor(Math.random() * 1000000),
+            type: p.type,
+            date: p.date,
+            amount: Number(p.amount) || 0,
+            category: p.category || '',
+            subCategory: p.subCategory || '',
+            description: p.description || '',
+            budgetType: inferBudgetType(p.type, p.category),
+            _pending: true
+          });
+        } else if (req.action === 'addBatch' && Array.isArray(req.items)) {
+          for (var b = 0; b < req.items.length; b++) {
+            var bp = req.items[b];
+            dataObj.transactions.push({
+              rowNum: -((qItem.tempRowNum ? Math.abs(qItem.tempRowNum) : 1000) + b),
+              type: bp.type,
+              date: bp.date,
+              amount: Number(bp.amount) || 0,
+              category: bp.category || '',
+              subCategory: bp.subCategory || '',
+              description: bp.description || '',
+              budgetType: inferBudgetType(bp.type, bp.category),
+              _pending: true
+            });
+          }
+        } else if (req.action === 'update' && req.payload) {
+          var up = req.payload;
+          for (var i = 0; i < dataObj.transactions.length; i++) {
+            var t = dataObj.transactions[i];
+            if (t.type === req.type && Number(t.rowNum) === Number(req.rowNum)) {
+              t.date = up.date;
+              t.amount = Number(up.amount) || 0;
+              t.category = up.category || '';
+              t.subCategory = up.subCategory || '';
+              t.description = up.description || '';
+              t.budgetType = inferBudgetType(req.type, up.category);
+              t._pending = true;
+              break;
+            }
+          }
+        } else if (req.action === 'delete') {
+          dataObj.transactions = dataObj.transactions.filter(function (t) {
+            return !(t.type === req.type && Number(t.rowNum) === Number(req.rowNum));
+          });
+        }
+      }
+
+      function enqueueOperation(bodyObj, toastMsg) {
+        var qItem = {
+          id: makeClientId(),
+          tempRowNum: -Date.now(),
+          body: bodyObj
+        };
+        if (bodyObj.action === 'add' || bodyObj.action === 'addBatch') {
+          bodyObj.clientId = qItem.id;
+        }
+        state.pendingQueue.push(qItem);
+        state.queueError = false;
+        savePendingQueue();
+
+        if (state.data) {
+          applyQueueItemLocally(state.data, qItem);
+          saveCachedEntry(state.version, state.data);
+          renderAll();
+        }
+        if (toastMsg) showToast(toastMsg);
+        flushQueue();
+      }
+
+      function flushQueue() {
+        if (state.queueRunning || state.pendingQueue.length === 0 || !state.apiUrl || !state.token) {
+          updateSyncQueueUI();
+          return;
+        }
+        state.queueRunning = true;
+        state.queueError = false;
+        updateSyncQueueUI();
+
+        var current = state.pendingQueue[0];
+        apiPost(Object.assign({}, current.body))
+          .then(function (res) {
+            state.queueRunning = false;
+            if (res && res.conflict && res.data) {
+              state.pendingQueue.shift();
+              savePendingQueue();
+              var fresh = JSON.parse(JSON.stringify(res.data));
+              state.pendingQueue.forEach(function (rem) { applyQueueItemLocally(fresh, rem); });
+              applyDataToUI(res.version || '', fresh, false);
+              showToast('다른 기기 변경 감지: 일부 작업 취소 후 최신화됨');
+              if (state.pendingQueue.length > 0) setTimeout(flushQueue, 80);
+              return;
+            }
+            if (!res || !res.ok) {
+              throw new Error((res && res.error) || '동기화 실패');
+            }
+            state.pendingQueue.shift();
+            savePendingQueue();
+            if (res.data) {
+              var merged = JSON.parse(JSON.stringify(res.data));
+              state.pendingQueue.forEach(function (rem) { applyQueueItemLocally(merged, rem); });
+              applyDataToUI(res.version || '', merged, false);
+            }
+            if (state.pendingQueue.length > 0) {
+              setTimeout(flushQueue, 80);
+            }
+          })
+          .catch(function (err) {
+            state.queueRunning = false;
+            state.queueError = true;
+            updateSyncQueueUI();
+          });
       }
 
       function applyDataToUI(version, newData, isInitial) {
@@ -1476,6 +1897,10 @@
           }
         }
 
+        if (state.pendingQueue.length > 0) {
+          flushQueue();
+          if (!isManualRefresh) return;
+        }
         // 2) 백그라운드에서 수정시간(version) 비교 (변경 없으면 시트 미조회 즉시 종료)
         setSyncing(true);
         var needsReportUpgrade = hadData && (!state.data || !Array.isArray(state.data.weeklyReports) || typeof state.data.autoReportEnabled !== 'boolean');
@@ -1577,23 +2002,19 @@
 
         var mb = state.data.monthlyBudgets[ym];
         var livingBudget = mb ? mb.living : state.data.defaultLivingBudget;
-        var fixedBudget = mb ? mb.fixed : state.data.defaultFixedBudget;
         var livingRem = livingBudget - monthLiving;
-        var fixedRem = fixedBudget - monthFixed;
+        var monthNet = monthInc - (monthLiving + monthFixed);
 
         document.getElementById('sumIncome').textContent = fmtW(monthInc);
         document.getElementById('sumLiving').textContent = fmtW(monthLiving);
-        document.getElementById('sumFixed').textContent = fmtW(monthFixed);
+        var sumNetEl = document.getElementById('sumNet');
+        sumNetEl.textContent = fmtW(monthNet);
+        sumNetEl.className = 'stat-val ' + (monthNet < 0 ? 'c-red' : 'c-green');
 
         document.getElementById('livingBudgetText').textContent = '예산 ' + fmtW(livingBudget);
         var lRem = document.getElementById('livingRemText');
         lRem.textContent = '잔액 ' + fmtW(livingRem);
         lRem.className = 'budget-rem ' + (livingRem < 0 ? 'c-red' : 'c-green');
-
-        document.getElementById('fixedBudgetText').textContent = '예산 ' + fmtW(fixedBudget);
-        var fRem = document.getElementById('fixedRemText');
-        fRem.textContent = '잔액 ' + fmtW(fixedRem);
-        fRem.className = 'budget-rem ' + (fixedRem < 0 ? 'c-red' : 'c-green');
 
         var firstDow = new Date(state.viewYear, state.viewMonth - 1, 1).getDay();
         var daysInMonth = new Date(state.viewYear, state.viewMonth, 0).getDate();
@@ -1622,9 +2043,15 @@
 
           var dayCls = 'day-num' + (isToday ? ' today' : dow === 0 ? ' sun' : dow === 6 ? ' sat' : '');
           var html = '<div class="' + dayCls + '">' + day + '</div>';
-          if (info && info.inc > 0) html += '<div class="amt-line c-blue num">' + fmt(info.inc) + '</div>';
-          if (info && info.living !== 0) html += '<div class="amt-line ' + (info.living < 0 ? 'c-green' : 'c-red') + ' num">' + (info.living < 0 ? '-' : '') + fmt(Math.abs(info.living)) + '</div>';
-          if (info && info.fixed > 0) html += '<div class="amt-line c-purple num">' + fmt(info.fixed) + '</div>';
+          html += (info && info.inc > 0)
+            ? '<div class="amt-line c-blue num">' + fmt(info.inc) + '</div>'
+            : '<div class="amt-line placeholder">&nbsp;</div>';
+          html += (info && info.living !== 0)
+            ? '<div class="amt-line ' + (info.living < 0 ? 'c-green' : 'c-red') + ' num">' + (info.living < 0 ? '-' : '') + fmt(Math.abs(info.living)) + '</div>'
+            : '<div class="amt-line placeholder">&nbsp;</div>';
+          html += (info && info.fixed > 0)
+            ? '<div class="amt-line c-fixed-muted num">' + fmt(info.fixed) + '</div>'
+            : '<div class="amt-line placeholder">&nbsp;</div>';
           btn.innerHTML = html;
           grid.appendChild(btn);
         }
@@ -1654,15 +2081,15 @@
               '<div class="tx-cat">' +
                 '<span>' + escapeHtml(t.category || '미분류') + '</span>' +
                 (t.subCategory ? '<span class="badge">' + escapeHtml(t.subCategory) + '</span>' : '') +
-                (t.budgetType === '고정비' ? '<span class="badge fixed">고정비</span>' : '') + (isMealSaleOffset(t) ? '<span class="badge" style="color:#34d399;border-color:rgba(52,211,153,0.4);">식비 차감</span>' : '') +
+                (t.budgetType === '고정비' ? '<span class="badge fixed">고정비</span>' : '') + (isMealSaleOffset(t) ? '<span class="badge" style="color:#34d399;border-color:rgba(52,211,153,0.4);">식비 차감</span>' : '') + (t._pending ? '<span class="badge pending">동기화중</span>' : '') +
               '</div>' +
               (t.description ? '<div class="tx-desc">' + escapeHtml(t.description) + '</div>' : '') +
             '</div>' +
             '<div class="tx-right">' +
               '<span class="tx-amt num ' + colorCls + '">' + sign + fmt(t.amount) + '</span>' +
               '<span class="tx-btns">' +
-                '<button type="button" class="edit-btn" ' + (state.isSyncing ? 'disabled style="opacity:0.4" ' : '') + 'data-edit-type="' + t.type + '" data-edit-row="' + t.rowNum + '">수정</button>' +
-                '<button type="button" class="del-btn" ' + (state.isSyncing ? 'disabled style="opacity:0.4" ' : '') + 'data-del-type="' + t.type + '" data-del-row="' + t.rowNum + '" data-del-date="' + t.date + '" data-del-amt="' + t.amount + '" data-del-cat="' + escapeHtml(t.category || '') + '">삭제</button>' +
+                '<button type="button" class="edit-btn" ' + ((state.isSyncing || t._pending) ? 'disabled style="opacity:0.4" ' : '') + 'data-edit-type="' + t.type + '" data-edit-row="' + t.rowNum + '">수정</button>' +
+                '<button type="button" class="del-btn" ' + ((state.isSyncing || t._pending) ? 'disabled style="opacity:0.4" ' : '') + 'data-del-type="' + t.type + '" data-del-row="' + t.rowNum + '" data-del-date="' + t.date + '" data-del-amt="' + t.amount + '" data-del-cat="' + escapeHtml(t.category || '') + '">삭제</button>' +
               '</span>' +
             '</div>';
           wrap.appendChild(row);
@@ -1689,7 +2116,7 @@
         document.getElementById('trendRangeText').textContent = months[0].ym + ' ~ ' + months[5].ym;
 
         var maxVal = 100000;
-        months.forEach(function (m) { maxVal = Math.max(maxVal, m.inc, m.living, m.fixed); });
+        months.forEach(function (m) { maxVal = Math.max(maxVal, m.inc, Math.max(0, m.living)); });
         maxVal = Math.ceil(maxVal / 100000) * 100000;
 
         var W = 340, H = 190;
@@ -1713,8 +2140,7 @@
 
         var series = [
           { key: 'inc', color: '#3b82f6' },
-          { key: 'living', color: '#f43f5e' },
-          { key: 'fixed', color: '#a855f7' }
+          { key: 'living', color: '#f43f5e' }
         ];
         series.forEach(function (s) {
           var pts = months.map(function (m, idx) { return xPos(idx).toFixed(1) + ',' + yPos(m[s.key]).toFixed(1); }).join(' ');
@@ -1731,11 +2157,13 @@
         tbody.innerHTML = '';
         months.slice().reverse().forEach(function (m) {
           var tr = document.createElement('tr');
+          var mNet = m.inc - (m.living + m.fixed);
+          var netCls = mNet < 0 ? 'c-red' : 'c-green';
           tr.innerHTML =
             '<td>' + m.ym.slice(2).replace('-', '.') + '</td>' +
             '<td class="c-blue">' + fmtMan(m.inc) + '</td>' +
             '<td class="c-red">' + fmtMan(m.living) + '</td>' +
-            '<td class="c-purple">' + fmtMan(m.fixed) + '</td>';
+            '<td class="' + netCls + '">' + fmtMan(mNet) + '</td>';
           tbody.appendChild(tr);
         });
       }
@@ -1760,6 +2188,7 @@
         state.data.transactions.forEach(function (t) {
           var isMealOffset = isMealSaleOffset(t);
           if (t.type !== 'expense' && !isMealOffset) return;
+          if (!isMealOffset && t.budgetType === '고정비') return;
           var ym = t.date.slice(0, 7);
           if (!validYms[ym]) return;
           var key = isMealOffset ? '식비' : (t.category || '미분류');
@@ -2256,6 +2685,81 @@
         box.innerHTML = out.join('');
       }
 
+      function cycleLabel(c) {
+        if (c === 'bimonthly') return '2개월마다';
+        if (c === 'quarterly') return '분기별';
+        if (c === 'yearly') return '매년';
+        return '매월';
+      }
+
+      function isDueInMonth(tpl, year, month) {
+        var sd = String(tpl.startDate || '');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(sd)) return true;
+        var sp = sd.split('-').map(Number);
+        var diffMonths = (year - sp[0]) * 12 + (month - sp[1]);
+        if (diffMonths < 0) return false;
+        if (tpl.cycle === 'bimonthly') return diffMonths % 2 === 0;
+        if (tpl.cycle === 'quarterly') return diffMonths % 3 === 0;
+        if (tpl.cycle === 'yearly') return diffMonths % 12 === 0;
+        return true;
+      }
+
+      function renderFixedTemplates(curFixedTotal) {
+        var list = (state.data && Array.isArray(state.data.fixedTemplates)) ? state.data.fixedTemplates : [];
+        var badge = document.getElementById('fixedAccBadge');
+        if (badge) {
+          badge.textContent = list.length + '건 · 당월 ' + fmtW(curFixedTotal || 0);
+        }
+        var dateInput = document.getElementById('ftStartDate');
+        if (dateInput && !dateInput.value && state.data && state.data.today) {
+          dateInput.value = state.data.today;
+        }
+        var wrap = document.getElementById('fixedTemplateList');
+        if (!wrap) return;
+        if (!list.length) {
+          wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:12px 0;font-size:12px;">등록된 정기 고정비가 없습니다. 아래에서 추가하거나 전달 내역에서 불러오세요.</div>';
+          return;
+        }
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var t = list[i];
+          out.push(
+            '<div class="ft-row">' +
+              '<div class="tx-left">' +
+                '<div class="tx-cat"><span>' + escapeHtml(t.name) + '</span><span class="badge">' + cycleLabel(t.cycle) + '</span></div>' +
+                '<div class="ft-meta num">시작일 ' + escapeHtml(t.startDate || '미지정') + '</div>' +
+              '</div>' +
+              '<div class="tx-right">' +
+                '<span class="tx-amt num c-purple">' + fmtW(t.amount) + '</span>' +
+                '<button type="button" class="del-btn" data-ft-del="' + escapeHtml(t.id) + '">삭제</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+        wrap.innerHTML = out.join('');
+      }
+
+      function saveTemplatesToServer(nextList, msg) {
+        if (state.data) {
+          state.data.fixedTemplates = nextList;
+          saveCachedEntry(state.version, state.data);
+          renderBudgetTab();
+        }
+        apiPost({ action: 'saveFixedTemplates', templates: nextList })
+          .then(function (res) {
+            if (!res || !res.ok) throw new Error((res && res.error) || '저장 실패');
+            if (res.data) {
+              state.data = res.data;
+              saveCachedEntry(res.version || '', res.data);
+              renderBudgetTab();
+            }
+            if (msg) showToast(msg);
+          })
+          .catch(function (err) {
+            showToast('고정비 목록 저장 실패: ' + err.message);
+          });
+      }
+
       function renderBudgetTab() {
         if (!state.data) return;
         document.querySelectorAll('[data-bscope]').forEach(function (b) {
@@ -2288,12 +2792,7 @@
         document.getElementById('livingCurSpendHint').textContent = '이번 달 지출 ' + fmtW(curLiving);
         document.getElementById('livingMaxLabel').textContent = fmtW(livingMax);
 
-        var slF = document.getElementById('sliderFixed');
-        slF.max = fixedMax;
-        slF.value = state.editFixed;
-        document.getElementById('editFixedVal').textContent = fmtW(state.editFixed);
-        document.getElementById('fixedCurSpendHint').textContent = '이번 달 고정비 ' + fmtW(curFixed);
-        document.getElementById('fixedMaxLabel').textContent = fmtW(fixedMax);
+        renderFixedTemplates(curFixed);
       }
 
       // Entry Modal Helpers
@@ -2610,30 +3109,14 @@
         if (!btn || state.isSyncing) return;
         var type = btn.dataset.delType;
         var rowNum = Number(btn.dataset.delRow);
-        btn.disabled = true;
-        btn.textContent = '...';
-        apiPost({
+        enqueueOperation({
           action: 'delete',
           type: type,
           rowNum: rowNum,
           expectedDate: btn.dataset.delDate || '',
           expectedAmount: Number(btn.dataset.delAmt) || 0,
           expectedCategory: btn.dataset.delCat || ''
-        })
-          .then(function (res) {
-            if (res && res.conflict && res.data) {
-              applyDataToUI(res.version || '', res.data, false);
-              showToast('다른 기기 변경 감지: 삭제 취소 후 최신화됨');
-              return;
-            }
-            if (!res || !res.ok) throw new Error((res && res.error) || '삭제 실패');
-            applyDataToUI(res.version || '', res.data, false);
-            showToast('내역을 삭제했습니다.');
-          })
-          .catch(function (err) {
-            showToast('삭제 실패: ' + err.message);
-            renderAll();
-          });
+        }, '삭제했습니다 (백그라운드 동기화 중)');
       });
 
       // Budget Tab Controls
@@ -2654,24 +3137,12 @@
         state.editLiving = Number(e.target.value) || 0;
         document.getElementById('editLivingVal').textContent = fmtW(state.editLiving);
       });
-      document.getElementById('sliderFixed').addEventListener('input', function (e) {
-        state.editFixed = Number(e.target.value) || 0;
-        document.getElementById('editFixedVal').textContent = fmtW(state.editFixed);
-      });
       document.getElementById('btnLivingMinus').addEventListener('click', function () {
         state.editLiving = Math.max(0, state.editLiving - state.budgetStep);
         renderBudgetTab();
       });
       document.getElementById('btnLivingPlus').addEventListener('click', function () {
         state.editLiving = state.editLiving + state.budgetStep;
-        renderBudgetTab();
-      });
-      document.getElementById('btnFixedMinus').addEventListener('click', function () {
-        state.editFixed = Math.max(0, state.editFixed - state.budgetStep);
-        renderBudgetTab();
-      });
-      document.getElementById('btnFixedPlus').addEventListener('click', function () {
-        state.editFixed = state.editFixed + state.budgetStep;
         renderBudgetTab();
       });
 
@@ -2693,12 +3164,12 @@
             syncBudgetEditorValues();
             renderBudgetTab();
             btn.disabled = false;
-            btn.textContent = '예산 저장하기';
+            btn.textContent = '생활비 예산 저장';
             showToast('예산이 시트에 반영되었습니다.');
           })
           .catch(function (err) {
             btn.disabled = false;
-            btn.textContent = '예산 저장하기';
+            btn.textContent = '생활비 예산 저장';
             showToast('예산 저장 실패: ' + err.message);
           });
       });
@@ -2742,10 +3213,6 @@
         e.preventDefault();
         var amt = parseInt(amtInput.value.replace(/[^0-9]/g, ''), 10) || 0;
         if (amt <= 0) { showToast('금액을 입력해 주세요.'); return; }
-        var saveBtn = document.getElementById('btnSaveTx');
-        saveBtn.disabled = true;
-        saveBtn.textContent = '저장 중...';
-
         var payload = {
           type: state.modalType,
           date: document.getElementById('fDate').value,
@@ -2768,36 +3235,13 @@
             }
           : { action: 'add', payload: payload };
 
-        apiPost(reqBody)
-          .then(function (res) {
-            if (res && res.conflict && res.data) {
-              applyDataToUI(res.version || '', res.data, false);
-              state.editingTx = null;
-              saveBtn.disabled = false;
-              saveBtn.textContent = '저장하기';
-              closeModal();
-              showToast('다른 기기 변경 감지: 수정 취소 후 최신화됨');
-              return;
-            }
-            if (!res || !res.ok) throw new Error((res && res.error) || '저장 실패');
-            state.data = res.data;
-            saveCachedEntry(res.version || '', res.data);
-            state.selectedDate = payload.date;
-            var p = payload.date.split('-').map(Number);
-            state.viewYear = p[0];
-            state.viewMonth = p[1];
-            state.editingTx = null;
-            saveBtn.disabled = false;
-            saveBtn.textContent = '저장하기';
-            closeModal();
-            renderAll();
-            showToast(isEdit ? '내역을 수정했습니다.' : '시트에 저장되었습니다.');
-          })
-          .catch(function (err) {
-            saveBtn.disabled = false;
-            saveBtn.textContent = isEdit ? '수정 저장' : '저장하기';
-            showToast((isEdit ? '수정 실패: ' : '저장 실패: ') + err.message);
-          });
+        state.selectedDate = payload.date;
+        var p = payload.date.split('-').map(Number);
+        state.viewYear = p[0];
+        state.viewMonth = p[1];
+        state.editingTx = null;
+        closeModal();
+        enqueueOperation(reqBody, isEdit ? '수정 반영됨 (동기화 중)' : '저장 반영됨 (동기화 중)');
       });
 
       var btnSaveAiConfig = document.getElementById('btnSaveAiConfig');
@@ -2894,7 +3338,348 @@
         });
       }
 
+      // ==================== SEARCH MODAL (0ms Local Search) ====================
+      function openSearchModal() {
+        if (!state.data) return;
+        document.getElementById('searchModal').classList.add('open');
+        renderSearchResults();
+        setTimeout(function () {
+          var inp = document.getElementById('searchInput');
+          if (inp) inp.focus();
+        }, 80);
+      }
+
+      function closeSearchModal() {
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        document.getElementById('searchModal').classList.remove('open');
+        setTimeout(snapViewportBottom, 120);
+      }
+
+      function renderSearchResults() {
+        var q = String((document.getElementById('searchInput') || {}).value || '').trim().toLowerCase();
+        var list = (state.data && Array.isArray(state.data.transactions)) ? state.data.transactions : [];
+        var matched = [];
+        var sum = 0;
+        for (var i = 0; i < list.length; i++) {
+          var t = list[i];
+          if (state.searchType !== 'all' && t.type !== state.searchType) continue;
+          if (q) {
+            var hay = (t.date + ' ' + (t.category || '') + ' ' + (t.subCategory || '') + ' ' + (t.description || '') + ' ' + t.amount).toLowerCase();
+            if (hay.indexOf(q) === -1) continue;
+          }
+          matched.push(t);
+          sum += (t.type === 'income' ? t.amount : -t.amount);
+        }
+        matched.sort(function (a, b) {
+          if (a.date !== b.date) return a.date > b.date ? -1 : 1;
+          return (b.rowNum || 0) - (a.rowNum || 0);
+        });
+
+        document.getElementById('searchCountText').textContent = matched.length + '건' + (matched.length > 60 ? ' (최근 60건 표시)' : '');
+        var absSum = matched.reduce(function (acc, x) { return acc + (Number(x.amount) || 0); }, 0);
+        document.getElementById('searchSumText').textContent = '합계 ' + fmtW(absSum);
+
+        var wrap = document.getElementById('searchResults');
+        if (matched.length === 0) {
+          wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px 0;font-size:12px;">검색 결과가 없습니다.</div>';
+          return;
+        }
+        var out = [];
+        var showList = matched.slice(0, 60);
+        for (var j = 0; j < showList.length; j++) {
+          var item = showList[j];
+          var cCls = item.type === 'income' ? 'c-blue' : (item.budgetType === '고정비' ? 'c-purple' : 'c-red');
+          var sign = item.type === 'income' ? '+' : '-';
+          out.push(
+            '<div class="search-item" data-jump-date="' + item.date + '">' +
+              '<div class="tx-left">' +
+                '<div class="tx-cat">' +
+                  '<span class="num" style="font-size:11px;color:var(--muted);">' + item.date + '</span>' +
+                  '<span>' + escapeHtml(item.category || '미분류') + '</span>' +
+                  (item.subCategory ? '<span class="badge">' + escapeHtml(item.subCategory) + '</span>' : '') +
+                  (isMealSaleOffset(item) ? '<span class="badge" style="color:#34d399;border-color:rgba(52,211,153,0.4);">식비 차감</span>' : '') +
+                '</div>' +
+                (item.description ? '<div class="tx-desc">' + escapeHtml(item.description) + '</div>' : '') +
+              '</div>' +
+              '<div class="tx-right">' +
+                '<span class="tx-amt num ' + cCls + '">' + sign + fmt(item.amount) + '</span>' +
+                (!item._pending ? '<button type="button" class="edit-btn" data-sedit-type="' + item.type + '" data-sedit-row="' + item.rowNum + '">수정</button>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        }
+        wrap.innerHTML = out.join('');
+      }
+
+      document.getElementById('btnSearch').addEventListener('click', openSearchModal);
+      document.getElementById('btnCloseSearch').addEventListener('click', closeSearchModal);
+      document.getElementById('searchModal').addEventListener('click', function (e) {
+        if (e.target.id === 'searchModal') closeSearchModal();
+      });
+      document.getElementById('searchInput').addEventListener('input', renderSearchResults);
+      document.querySelectorAll('[data-stype]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.searchType = b.dataset.stype;
+          document.querySelectorAll('[data-stype]').forEach(function (x) { x.classList.toggle('active', x.dataset.stype === state.searchType); });
+          renderSearchResults();
+        });
+      });
+      document.getElementById('searchResults').addEventListener('click', function (e) {
+        var ebtn = e.target.closest('button[data-sedit-row]');
+        if (ebtn) {
+          e.stopPropagation();
+          var tType = ebtn.dataset.seditType;
+          var tRow = Number(ebtn.dataset.seditRow);
+          var found = (state.data.transactions || []).find(function (x) { return x.type === tType && Number(x.rowNum) === tRow; });
+          if (found) {
+            closeSearchModal();
+            openEditModal(found);
+          }
+          return;
+        }
+        var rowEl = e.target.closest('[data-jump-date]');
+        if (!rowEl) return;
+        var iso = rowEl.dataset.jumpDate;
+        var p = iso.split('-').map(Number);
+        state.viewYear = p[0];
+        state.viewMonth = p[1];
+        state.selectedDate = iso;
+        closeSearchModal();
+        switchTab('home');
+      });
+
+      // ==================== FIXED COST MONTHLY BATCH COPY ====================
+      function openFixedCopyModal() {
+        if (!state.data) return;
+        var targetYm = ymKey(state.viewYear, state.viewMonth);
+        var prevD = new Date(state.viewYear, state.viewMonth - 2, 1);
+        var prevYm = ymKey(prevD.getFullYear(), prevD.getMonth() + 1);
+        var txs = state.data.transactions || [];
+
+        // 전달 고정비 우선, 없으면 가장 최근 고정비가 있는 과거 월 탐색
+        var srcYm = prevYm;
+        var srcItems = txs.filter(function (t) { return t.type === 'expense' && t.budgetType === '고정비' && t.date.slice(0, 7) === srcYm; });
+        if (srcItems.length === 0) {
+          var pastMonths = [];
+          txs.forEach(function (t) {
+            var m = t.date.slice(0, 7);
+            if (t.type === 'expense' && t.budgetType === '고정비' && m < targetYm && pastMonths.indexOf(m) === -1) {
+              pastMonths.push(m);
+            }
+          });
+          pastMonths.sort();
+          if (pastMonths.length > 0) {
+            srcYm = pastMonths[pastMonths.length - 1];
+            srcItems = txs.filter(function (t) { return t.type === 'expense' && t.budgetType === '고정비' && t.date.slice(0, 7) === srcYm; });
+          }
+        }
+
+        // 대상 월에 이미 등록된 고정비 중복 체크용 시그니처
+        var existingSet = {};
+        txs.forEach(function (t) {
+          if (t.type === 'expense' && t.budgetType === '고정비' && t.date.slice(0, 7) === targetYm) {
+            var sig = (t.category || '') + '|' + (t.subCategory || '') + '|' + t.amount + '|' + (t.description || '');
+            existingSet[sig] = true;
+          }
+        });
+
+        var maxDayInTarget = new Date(state.viewYear, state.viewMonth, 0).getDate();
+        state.fixedCandidates = srcItems.map(function (t, idx) {
+          var origDay = Number(t.date.slice(8, 10)) || 1;
+          var mappedDay = Math.min(origDay, maxDayInTarget);
+          var sig = (t.category || '') + '|' + (t.subCategory || '') + '|' + t.amount + '|' + (t.description || '');
+          var dup = !!existingSet[sig];
+          return {
+            idx: idx,
+            checked: !dup,
+            alreadyExists: dup,
+            keepDate: targetYm + '-' + pad(mappedDay),
+            firstDate: targetYm + '-01',
+            amount: t.amount,
+            category: t.category || '고정비',
+            subCategory: t.subCategory || '',
+            description: t.description || ''
+          };
+        });
+
+        document.getElementById('fixedCopyTitle').textContent = state.viewMonth + '월 고정비 일괄 등록';
+        document.getElementById('fixedCopySub').textContent = srcItems.length
+          ? (srcYm + ' 고정비 ' + srcItems.length + '건을 불러왔습니다. 등록할 항목만 체크해 주세요.')
+          : '불러올 이전 달 고정비 내역이 없습니다.';
+        renderFixedCopyList();
+        document.getElementById('fixedCopyModal').classList.add('open');
+      }
+
+      function closeFixedCopyModal() {
+        document.getElementById('fixedCopyModal').classList.remove('open');
+      }
+
+      function renderFixedCopyList() {
+        var wrap = document.getElementById('fixedCopyList');
+        var list = state.fixedCandidates || [];
+        if (!list.length) {
+          wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px 0;font-size:12px;">이전 달에 등록된 고정비가 없습니다.</div>';
+          document.getElementById('fixedCopyCountText').textContent = '선택 0건';
+          document.getElementById('fixedCopySumText').textContent = '합계 ₩0';
+          document.getElementById('btnSubmitFixedCopy').disabled = true;
+          return;
+        }
+        var selCount = 0, selSum = 0;
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var c = list[i];
+          if (c.checked) { selCount++; selSum += c.amount; }
+          var dt = state.fixedDateMode === 'first' ? c.firstDate : c.keepDate;
+          out.push(
+            '<div class="fixed-item">' +
+              '<label>' +
+                '<input type="checkbox" data-fc-idx="' + i + '" ' + (c.checked ? 'checked' : '') + ' />' +
+                '<div class="tx-left">' +
+                  '<div class="tx-cat">' +
+                    '<span>' + escapeHtml(c.subCategory || c.category) + '</span>' +
+                    '<span class="num" style="font-size:10.5px;color:var(--muted);">' + dt.slice(5) + '</span>' +
+                    (c.alreadyExists ? '<span class="badge">이미 등록됨</span>' : '') +
+                  '</div>' +
+                  (c.description ? '<div class="tx-desc">' + escapeHtml(c.description) + '</div>' : '') +
+                '</div>' +
+              '</label>' +
+              '<span class="tx-amt num c-purple">' + fmtW(c.amount) + '</span>' +
+            '</div>'
+          );
+        }
+        wrap.innerHTML = out.join('');
+        document.getElementById('fixedCopyCountText').textContent = '선택 ' + selCount + '건';
+        document.getElementById('fixedCopySumText').textContent = '합계 ' + fmtW(selSum);
+        document.getElementById('btnSubmitFixedCopy').disabled = selCount === 0;
+      }
+
+      document.getElementById('btnOpenFixedCopy').addEventListener('click', openFixedCopyModal);
+      document.getElementById('btnCloseFixedCopy').addEventListener('click', closeFixedCopyModal);
+      document.getElementById('fixedCopyModal').addEventListener('click', function (e) {
+        if (e.target.id === 'fixedCopyModal') closeFixedCopyModal();
+      });
+      document.querySelectorAll('[data-fdatemode]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.fixedDateMode = b.dataset.fdatemode;
+          document.querySelectorAll('[data-fdatemode]').forEach(function (x) { x.classList.toggle('active', x.dataset.fdatemode === state.fixedDateMode); });
+          renderFixedCopyList();
+        });
+      });
+      document.getElementById('fixedCopyList').addEventListener('change', function (e) {
+        var cb = e.target.closest('input[data-fc-idx]');
+        if (!cb) return;
+        var idx = Number(cb.dataset.fcIdx);
+        if (state.fixedCandidates[idx]) {
+          state.fixedCandidates[idx].checked = !!cb.checked;
+          renderFixedCopyList();
+        }
+      });
+      document.getElementById('btnSubmitFixedCopy').addEventListener('click', function () {
+        var picked = (state.fixedCandidates || []).filter(function (c) { return c.checked; });
+        if (!picked.length) return;
+        var items = picked.map(function (c) {
+          return {
+            type: 'expense',
+            date: state.fixedDateMode === 'first' ? c.firstDate : c.keepDate,
+            amount: c.amount,
+            category: c.category,
+            subCategory: c.subCategory,
+            description: c.description
+          };
+        });
+        closeFixedCopyModal();
+        enqueueOperation({ action: 'addBatch', items: items }, '고정비 ' + items.length + '건 반영됨 (동기화 중)');
+      });
+
+      document.getElementById('syncQueueBar').addEventListener('click', function () {
+        if (state.pendingQueue.length > 0 && !state.queueRunning) {
+          showToast('대기 중인 내역을 다시 동기화합니다...');
+          flushQueue();
+        }
+      });
+      window.addEventListener('online', function () {
+        if (state.pendingQueue.length > 0) flushQueue();
+      });
+
+      var ftAmtEl = document.getElementById('ftAmount');
+      if (ftAmtEl) {
+        ftAmtEl.addEventListener('input', function () {
+          var n = parseInt(ftAmtEl.value.replace(/[^0-9]/g, ''), 10) || 0;
+          ftAmtEl.value = n > 0 ? n.toLocaleString('ko-KR') : '';
+        });
+      }
+      var btnAddFt = document.getElementById('btnAddFixedTemplate');
+      if (btnAddFt) {
+        btnAddFt.addEventListener('click', function () {
+          var name = String((document.getElementById('ftName') || {}).value || '').trim();
+          var amt = parseInt(String((document.getElementById('ftAmount') || {}).value || '').replace(/[^0-9]/g, ''), 10) || 0;
+          var startDate = String((document.getElementById('ftStartDate') || {}).value || '').trim();
+          var cycle = String((document.getElementById('ftCycle') || {}).value || 'monthly');
+          if (!name || amt <= 0) { showToast('항목명과 금액을 입력해 주세요.'); return; }
+          var curList = (state.data && Array.isArray(state.data.fixedTemplates)) ? state.data.fixedTemplates.slice() : [];
+          curList.push({
+            id: 'ft_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: name,
+            amount: amt,
+            startDate: startDate || (state.data && state.data.today) || '',
+            cycle: cycle
+          });
+          document.getElementById('ftName').value = '';
+          document.getElementById('ftAmount').value = '';
+          saveTemplatesToServer(curList, '정기 고정비를 추가했습니다.');
+        });
+      }
+      var ftListWrap = document.getElementById('fixedTemplateList');
+      if (ftListWrap) {
+        ftListWrap.addEventListener('click', function (e) {
+          var db = e.target.closest('button[data-ft-del]');
+          if (!db) return;
+          var id = db.dataset.ftDel;
+          var curList = (state.data && Array.isArray(state.data.fixedTemplates)) ? state.data.fixedTemplates : [];
+          var nextList = curList.filter(function (x) { return String(x.id) !== String(id); });
+          saveTemplatesToServer(nextList, '정기 고정비를 삭제했습니다.');
+        });
+      }
+      var btnApplyFt = document.getElementById('btnApplyTemplatesMonth');
+      if (btnApplyFt) {
+        btnApplyFt.addEventListener('click', function () {
+          if (!state.data) return;
+          var templates = Array.isArray(state.data.fixedTemplates) ? state.data.fixedTemplates : [];
+          if (!templates.length) { showToast('먼저 정기 고정비 목록에 항목을 추가해 주세요.'); return; }
+          var ym = getCurrentTodayYm();
+          var yp = ym.split('-').map(Number);
+          var maxDay = new Date(yp[0], yp[1], 0).getDate();
+          var existing = {};
+          (state.data.transactions || []).forEach(function (t) {
+            if (t.type === 'expense' && t.budgetType === '고정비' && t.date.slice(0, 7) === ym) {
+              existing[(t.subCategory || t.description || '') + '|' + t.amount] = true;
+            }
+          });
+          var toAdd = [];
+          templates.forEach(function (tpl) {
+            if (!isDueInMonth(tpl, yp[0], yp[1])) return;
+            if (existing[tpl.name + '|' + tpl.amount]) return;
+            var dNum = tpl.startDate ? (Number(tpl.startDate.slice(8, 10)) || 1) : 1;
+            var mappedDay = Math.min(dNum, maxDay);
+            toAdd.push({
+              type: 'expense',
+              date: ym + '-' + pad(mappedDay),
+              amount: tpl.amount,
+              category: '고정비',
+              subCategory: tpl.name,
+              description: cycleLabel(tpl.cycle) + ' 정기 고정비'
+            });
+          });
+          if (!toAdd.length) {
+            showToast(ym + '에 새로 반영할 정기 고정비가 없습니다.');
+            return;
+          }
+          enqueueOperation({ action: 'addBatch', items: toAdd }, ym + ' 고정비 ' + toAdd.length + '건 반영됨 (동기화 중)');
+        });
+      }
+
       loadConfig();
+      loadPendingQueue();
       applyReportsTabVisibility();
       loadData();
     })();
