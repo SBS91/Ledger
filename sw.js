@@ -1,5 +1,5 @@
-// 나의 가계부 — iOS PWA 오프라인 앱 셸 캐시 Service Worker
-const SHELL_CACHE = 'ledger-app-shell-v17-mealsale';
+// 나의 가계부 — iOS/Mac PWA 오프라인 앱 셸 캐시 Service Worker (v19 Network-First HTML)
+const SHELL_CACHE = 'ledger-app-shell-v19';
 const SHELL_ASSETS = ['./', './index.html', './icon.png'];
 
 self.addEventListener('install', function (event) {
@@ -30,18 +30,32 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-
-  // Google Apps Script API 등 외부 요청은 캐시하지 않고 그대로 통과
   if (url.origin !== self.location.origin) return;
 
-  // 같은 도메인(index.html, icon.png): 캐시 즉시 반환 + 백그라운드 최신본 갱신 (Stale-While-Revalidate)
+  const isHtml = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+
+  // HTML 문서: 네트워크 우선 (최신 업데이트 즉시 반영, 오프라인 시 캐시 폴백)
+  if (isHtml) {
+    event.respondWith(
+      fetch(req, { cache: 'no-cache' }).then(function (res) {
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(SHELL_CACHE).then(function (cache) { cache.put(req, clone); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req);
+      })
+    );
+    return;
+  }
+
+  // 아이콘 등 정적 리소스: 캐시 우선 + 백그라운드 갱신
   event.respondWith(
     caches.open(SHELL_CACHE).then(function (cache) {
       return cache.match(req).then(function (cached) {
         const networkFetch = fetch(req).then(function (res) {
-          if (res && res.ok) {
-            cache.put(req, res.clone());
-          }
+          if (res && res.ok) cache.put(req, res.clone());
           return res;
         }).catch(function () {
           return cached;

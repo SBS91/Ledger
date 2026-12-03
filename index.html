@@ -863,6 +863,17 @@
       white-space: nowrap;
     }
     .hidden { display: none !important; }
+    .cal-wrap { touch-action: pan-y; }
+    @keyframes calSlideLeft {
+      from { opacity: 0.35; transform: translateX(22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes calSlideRight {
+      from { opacity: 0.35; transform: translateX(-22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .cal-grid.slide-left { animation: calSlideLeft 0.18s ease-out; }
+    .cal-grid.slide-right { animation: calSlideRight 0.18s ease-out; }
   </style>
 </head>
 <body>
@@ -885,7 +896,7 @@
       <section id="setupView" class="hidden">
         <div class="setup-card">
           <div class="setup-head">
-            <h2 class="setup-title">가계부 시트 연결</h2>
+            <h2 class="setup-title">가계부 시트 연결 <span style="font-size:11px;font-weight:600;color:var(--muted);">v19</span></h2>
             <button type="button" class="icon-btn hidden" id="btnCloseSetup" title="닫기">✕</button>
           </div>
           <p class="setup-sub">최초 1회만 입력하면 현재 기기에 저장됩니다. (GitHub 코드에는 주소와 비밀번호가 저장되지 않습니다.)</p>
@@ -951,7 +962,7 @@
           </div>
         </div>
 
-        <div class="cal-wrap">
+        <div class="cal-wrap" id="calWrap">
           <div class="cal-weekdays">
             <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
           </div>
@@ -1535,7 +1546,8 @@
       }
 
       function isMealSaleOffset(t) {
-        return !!(t && t.type === 'income' && String(t.subCategory || '').trim() === '식단판매');
+        if (!t || t.type !== 'income') return false;
+        return String(t.subCategory || '').replace(/\s+/g, '') === '식단판매';
       }
 
       function renderHome() {
@@ -2402,6 +2414,40 @@
         else openSetupView();
       });
       document.getElementById('btnCloseSetup').addEventListener('click', closeSetupView);
+
+      function animateCalGrid(dir) {
+        var g = document.getElementById('calGrid');
+        if (!g) return;
+        g.classList.remove('slide-left', 'slide-right');
+        void g.offsetWidth;
+        g.classList.add(dir === 'next' ? 'slide-left' : 'slide-right');
+      }
+
+      var calWrapEl = document.getElementById('calWrap');
+      if (calWrapEl) {
+        var swipeStartX = 0, swipeStartY = 0, swipeActive = false;
+        calWrapEl.addEventListener('touchstart', function (e) {
+          if (!e.touches || e.touches.length !== 1) { swipeActive = false; return; }
+          swipeStartX = e.touches[0].clientX;
+          swipeStartY = e.touches[0].clientY;
+          swipeActive = true;
+        }, { passive: true });
+        calWrapEl.addEventListener('touchend', function (e) {
+          if (!swipeActive || !e.changedTouches || e.changedTouches.length !== 1) return;
+          swipeActive = false;
+          var dx = e.changedTouches[0].clientX - swipeStartX;
+          var dy = e.changedTouches[0].clientY - swipeStartY;
+          if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) {
+              document.getElementById('btnNextMonth').click();
+              animateCalGrid('next');
+            } else {
+              document.getElementById('btnPrevMonth').click();
+              animateCalGrid('prev');
+            }
+          }
+        }, { passive: true });
+      }
 
       document.getElementById('btnPrevMonth').addEventListener('click', function () {
         state.viewMonth--;
