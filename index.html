@@ -1079,7 +1079,7 @@
       <section id="setupView" class="hidden">
         <div class="setup-card">
           <div class="setup-head">
-            <h2 class="setup-title">가계부 시트 연결 <span style="font-size:11px;font-weight:600;color:var(--muted);">v22</span></h2>
+            <h2 class="setup-title">가계부 시트 연결 <span style="font-size:11px;font-weight:600;color:var(--muted);">v23</span></h2>
             <button type="button" class="icon-btn hidden" id="btnCloseSetup" title="닫기">✕</button>
           </div>
           <p class="setup-sub">최초 1회만 입력하면 현재 기기에 저장됩니다. (GitHub 코드에는 주소와 비밀번호가 저장되지 않습니다.)</p>
@@ -1283,9 +1283,9 @@
 
       <!-- Tab 5: Budget -->
       <section id="tab-budget" class="hidden">
-        <div class="seg-toggle">
-          <button type="button" class="seg-btn active" data-bscope="month" id="btnScopeMonth">이번 달 예산</button>
-          <button type="button" class="seg-btn" data-bscope="default" id="btnScopeDefault">기본 월 예산</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px;">
+          <span style="font-size:13px;font-weight:700;color:#e2e8f0;" id="budgetMonthHeading">이번 달 생활비 예산</span>
+          <span style="font-size:11px;color:var(--muted);">과거 월 예산은 유지됩니다</span>
         </div>
 
         <div class="section-card" style="padding:10px 12px;">
@@ -2345,8 +2345,8 @@
       function syncBudgetEditorValues() {
         if (!state.data) return;
         var ym = getCurrentTodayYm();
-        document.getElementById('btnScopeMonth').textContent = '이번 달 (' + ym + ')';
-        if (state.budgetScope === 'default') {
+        if (document.getElementById('btnScopeMonth')) document.getElementById('btnScopeMonth').textContent = '이번 달 (' + ym + ')';
+        if (false && state.budgetScope === 'default') {
           state.editLiving = state.data.defaultLivingBudget || 0;
           state.editFixed = state.data.defaultFixedBudget || 0;
         } else {
@@ -2762,9 +2762,12 @@
 
       function renderBudgetTab() {
         if (!state.data) return;
-        document.querySelectorAll('[data-bscope]').forEach(function (b) {
-          b.classList.toggle('active', b.dataset.bscope === state.budgetScope);
-        });
+        var bHead = document.getElementById('budgetMonthHeading');
+        if (bHead) {
+          var curYmStr = getCurrentTodayYm();
+          var yp = curYmStr.split('-');
+          bHead.textContent = yp[0] + '년 ' + Number(yp[1]) + '월 생활비 예산';
+        }
         document.querySelectorAll('#stepUnitChips [data-step]').forEach(function (b) {
           b.classList.toggle('active', Number(b.dataset.step) === state.budgetStep);
         });
