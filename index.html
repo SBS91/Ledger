@@ -896,7 +896,7 @@
       <section id="setupView" class="hidden">
         <div class="setup-card">
           <div class="setup-head">
-            <h2 class="setup-title">가계부 시트 연결 <span style="font-size:11px;font-weight:600;color:var(--muted);">v19</span></h2>
+            <h2 class="setup-title">가계부 시트 연결 <span style="font-size:11px;font-weight:600;color:var(--muted);">v20</span></h2>
             <button type="button" class="icon-btn hidden" id="btnCloseSetup" title="닫기">✕</button>
           </div>
           <p class="setup-sub">최초 1회만 입력하면 현재 기기에 저장됩니다. (GitHub 코드에는 주소와 비밀번호가 저장되지 않습니다.)</p>
@@ -2425,28 +2425,87 @@
 
       var calWrapEl = document.getElementById('calWrap');
       if (calWrapEl) {
-        var swipeStartX = 0, swipeStartY = 0, swipeActive = false;
+        var swipeStartX = 0, swipeStartY = 0, swipeActive = false, isHorizSwipe = false, suppressClickUntil = 0;
+        var lastWheelSwitch = 0;
+
+        function goMonthBySwipe(dir) {
+          if (dir === 'next') {
+            document.getElementById('btnNextMonth').click();
+            animateCalGrid('next');
+          } else {
+            document.getElementById('btnPrevMonth').click();
+            animateCalGrid('prev');
+          }
+        }
+
+        // 스와이프 직후 날짜 셀 오클릭 방지
+        calWrapEl.addEventListener('click', function (e) {
+          if (Date.now() < suppressClickUntil) {
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        }, true);
+
+        // 1) 모바일(iPhone/iPad) 터치 스와이프
         calWrapEl.addEventListener('touchstart', function (e) {
           if (!e.touches || e.touches.length !== 1) { swipeActive = false; return; }
           swipeStartX = e.touches[0].clientX;
           swipeStartY = e.touches[0].clientY;
           swipeActive = true;
+          isHorizSwipe = false;
         }, { passive: true });
+
+        calWrapEl.addEventListener('touchmove', function (e) {
+          if (!swipeActive || !e.touches || e.touches.length !== 1) return;
+          var dx = e.touches[0].clientX - swipeStartX;
+          var dy = e.touches[0].clientY - swipeStartY;
+          if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+            isHorizSwipe = true;
+            if (e.cancelable) e.preventDefault();
+          }
+        }, { passive: false });
+
         calWrapEl.addEventListener('touchend', function (e) {
           if (!swipeActive || !e.changedTouches || e.changedTouches.length !== 1) return;
           swipeActive = false;
           var dx = e.changedTouches[0].clientX - swipeStartX;
           var dy = e.changedTouches[0].clientY - swipeStartY;
-          if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-            if (dx < 0) {
-              document.getElementById('btnNextMonth').click();
-              animateCalGrid('next');
-            } else {
-              document.getElementById('btnPrevMonth').click();
-              animateCalGrid('prev');
-            }
+          if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+            suppressClickUntil = Date.now() + 350;
+            goMonthBySwipe(dx < 0 ? 'next' : 'prev');
           }
+          isHorizSwipe = false;
         }, { passive: true });
+
+        // 2) Mac 트랙패드 두 손가락 좌/우 스와이프
+        calWrapEl.addEventListener('wheel', function (e) {
+          if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) >= 24) {
+            if (e.cancelable) e.preventDefault();
+            var now = Date.now();
+            if (now - lastWheelSwitch < 420) return;
+            lastWheelSwitch = now;
+            goMonthBySwipe(e.deltaX > 0 ? 'next' : 'prev');
+          }
+        }, { passive: false });
+
+        // 3) Mac/PC 마우스 좌/우 드래그
+        var mouseDownX = 0, mouseDownY = 0, mouseDragging = false;
+        calWrapEl.addEventListener('mousedown', function (e) {
+          if (e.button !== 0) return;
+          mouseDownX = e.clientX;
+          mouseDownY = e.clientY;
+          mouseDragging = true;
+        });
+        window.addEventListener('mouseup', function (e) {
+          if (!mouseDragging) return;
+          mouseDragging = false;
+          var dx = e.clientX - mouseDownX;
+          var dy = e.clientY - mouseDownY;
+          if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            suppressClickUntil = Date.now() + 350;
+            goMonthBySwipe(dx < 0 ? 'next' : 'prev');
+          }
+        });
       }
 
       document.getElementById('btnPrevMonth').addEventListener('click', function () {
