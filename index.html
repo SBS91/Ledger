@@ -1534,6 +1534,10 @@
         else if (state.activeTab === 'budget') renderBudgetTab();
       }
 
+      function isMealSaleOffset(t) {
+        return !!(t && t.type === 'income' && String(t.subCategory || '').trim() === '식단판매');
+      }
+
       function renderHome() {
         var ym = ymKey(state.viewYear, state.viewMonth);
         var txs = state.data.transactions;
@@ -1544,7 +1548,10 @@
         txs.forEach(function (t) {
           if (t.date.slice(0, 7) !== ym) return;
           if (!byDay[t.date]) byDay[t.date] = { inc: 0, living: 0, fixed: 0 };
-          if (t.type === 'income') {
+          if (isMealSaleOffset(t)) {
+            monthLiving -= t.amount;
+            byDay[t.date].living -= t.amount;
+          } else if (t.type === 'income') {
             monthInc += t.amount;
             byDay[t.date].inc += t.amount;
           } else if (t.budgetType === '고정비') {
@@ -1604,7 +1611,7 @@
           var dayCls = 'day-num' + (isToday ? ' today' : dow === 0 ? ' sun' : dow === 6 ? ' sat' : '');
           var html = '<div class="' + dayCls + '">' + day + '</div>';
           if (info && info.inc > 0) html += '<div class="amt-line c-blue num">' + fmt(info.inc) + '</div>';
-          if (info && info.living > 0) html += '<div class="amt-line c-red num">' + fmt(info.living) + '</div>';
+          if (info && info.living !== 0) html += '<div class="amt-line ' + (info.living < 0 ? 'c-green' : 'c-red') + ' num">' + (info.living < 0 ? '-' : '') + fmt(Math.abs(info.living)) + '</div>';
           if (info && info.fixed > 0) html += '<div class="amt-line c-purple num">' + fmt(info.fixed) + '</div>';
           btn.innerHTML = html;
           grid.appendChild(btn);
@@ -1635,7 +1642,7 @@
               '<div class="tx-cat">' +
                 '<span>' + escapeHtml(t.category || '미분류') + '</span>' +
                 (t.subCategory ? '<span class="badge">' + escapeHtml(t.subCategory) + '</span>' : '') +
-                (t.budgetType === '고정비' ? '<span class="badge fixed">고정비</span>' : '') +
+                (t.budgetType === '고정비' ? '<span class="badge fixed">고정비</span>' : '') + (isMealSaleOffset(t) ? '<span class="badge" style="color:#34d399;border-color:rgba(52,211,153,0.4);">식비 차감</span>' : '') +
               '</div>' +
               (t.description ? '<div class="tx-desc">' + escapeHtml(t.description) + '</div>' : '') +
             '</div>' +
@@ -1658,7 +1665,8 @@
           var ym = t.date.slice(0, 7);
           for (var j = 0; j < months.length; j++) {
             if (months[j].ym === ym) {
-              if (t.type === 'income') months[j].inc += t.amount;
+              if (isMealSaleOffset(t)) months[j].living -= t.amount;
+              else if (t.type === 'income') months[j].inc += t.amount;
               else if (t.budgetType === '고정비') months[j].fixed += t.amount;
               else months[j].living += t.amount;
               break;
@@ -1738,22 +1746,24 @@
         var totalScope = 0;
 
         state.data.transactions.forEach(function (t) {
-          if (t.type !== 'expense') return;
+          var isMealOffset = isMealSaleOffset(t);
+          if (t.type !== 'expense' && !isMealOffset) return;
           var ym = t.date.slice(0, 7);
           if (!validYms[ym]) return;
-          var key = t.category || '미분류';
+          var key = isMealOffset ? '식비' : (t.category || '미분류');
+          var signedAmt = isMealOffset ? -t.amount : t.amount;
           if (!map[key]) {
             map[key] = { name: key, scopeTotal: 0, scopeCount: 0, curTotal: 0, prevTotal: 0, byMonth: {}, items: [] };
           }
-          map[key].byMonth[ym] = (map[key].byMonth[ym] || 0) + t.amount;
-          if (ym === curYm) map[key].curTotal += t.amount;
-          if (ym === prevYm) map[key].prevTotal += t.amount;
+          map[key].byMonth[ym] = (map[key].byMonth[ym] || 0) + signedAmt;
+          if (ym === curYm) map[key].curTotal += signedAmt;
+          if (ym === prevYm) map[key].prevTotal += signedAmt;
 
           if (state.catScope === '6m' || ym === curYm) {
-            map[key].scopeTotal += t.amount;
+            map[key].scopeTotal += signedAmt;
             map[key].scopeCount += 1;
             map[key].items.push(t);
-            totalScope += t.amount;
+            totalScope += signedAmt;
           }
         });
 
@@ -1827,7 +1837,7 @@
 
         // 선택 카테고리 6개월 막대그래프 + 실제 결제 내역 드릴다운
         document.getElementById('catTrendTitle').textContent = '[' + selectedCat.name + '] 6개월 추세';
-        var seriesVals = months.map(function (m) { return selectedCat.byMonth[m.ym] || 0; });
+        var seriesVals = months.map(function (m) { return Math.max(0, selectedCat.byMonth[m.ym] || 0); });
         var maxVal = Math.max.apply(null, seriesVals.concat([50000]));
         maxVal = Math.ceil(maxVal / 50000) * 50000;
 
@@ -2246,7 +2256,12 @@
         var ym = getCurrentTodayYm();
         var curLiving = 0, curFixed = 0;
         state.data.transactions.forEach(function (t) {
-          if (t.type !== 'expense' || t.date.slice(0, 7) !== ym) return;
+          if (t.date.slice(0, 7) !== ym) return;
+          if (isMealSaleOffset(t)) {
+            curLiving -= t.amount;
+            return;
+          }
+          if (t.type !== 'expense') return;
           if (t.budgetType === '고정비') curFixed += t.amount;
           else curLiving += t.amount;
         });

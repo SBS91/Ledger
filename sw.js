@@ -1,5 +1,5 @@
 // 나의 가계부 — iOS PWA 오프라인 앱 셸 캐시 Service Worker
-const SHELL_CACHE = 'ledger-app-shell-v16-public';
+const SHELL_CACHE = 'ledger-app-shell-v17-mealsale';
 const SHELL_ASSETS = ['./', './index.html', './icon.png'];
 
 self.addEventListener('install', function (event) {
