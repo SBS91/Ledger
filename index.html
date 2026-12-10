@@ -1079,7 +1079,7 @@
       <section id="setupView" class="hidden">
         <div class="setup-card">
           <div class="setup-head">
-            <h2 class="setup-title">가계부 시트 연결 <span style="font-size:11px;font-weight:600;color:var(--muted);">v23</span></h2>
+            <h2 class="setup-title">가계부 시트 연결 <span style="font-size:11px;font-weight:600;color:var(--muted);">v24</span></h2>
             <button type="button" class="icon-btn hidden" id="btnCloseSetup" title="닫기">✕</button>
           </div>
           <p class="setup-sub">최초 1회만 입력하면 현재 기기에 저장됩니다. (GitHub 코드에는 주소와 비밀번호가 저장되지 않습니다.)</p>
@@ -1497,6 +1497,7 @@
         viewYear: new Date().getFullYear(),
         viewMonth: new Date().getMonth() + 1,
         selectedDate: '',
+        lastLocalToday: '',
         catScope: '6m', // '6m' | 'month'
         selectedTrendCategory: '',
         modalType: 'expense',
@@ -1516,6 +1517,11 @@
 
       function pad(n) { return n < 10 ? '0' + n : '' + n; }
       function ymKey(y, m) { return y + '-' + pad(m); }
+      function getLocalTodayIso() {
+        var now = new Date();
+        return now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+      }
+      state.lastLocalToday = getLocalTodayIso();
       function fmt(n) { return (Number(n) || 0).toLocaleString('ko-KR'); }
       function fmtW(n) { return (n < 0 ? '-₩' : '₩') + fmt(Math.abs(n)); }
       function fmtMan(n) {
@@ -1545,7 +1551,7 @@
       }
 
       function getRecent6Months() {
-        var baseStr = (state.data && state.data.today) || (state.viewYear + '-' + pad(state.viewMonth) + '-01');
+        var baseStr = getLocalTodayIso();
         var p = baseStr.split('-').map(Number);
         var arr = [];
         for (var i = 5; i >= 0; i--) {
@@ -1596,8 +1602,14 @@
           var raw = localStorage.getItem(CACHE_KEY);
           if (!raw) return null;
           var parsed = JSON.parse(raw);
-          if (parsed && parsed.data && parsed.data.today) return parsed;
-          if (parsed && parsed.today) return { version: '', data: parsed };
+          if (parsed && parsed.data && parsed.data.today) {
+            parsed.data.today = getLocalTodayIso();
+            return parsed;
+          }
+          if (parsed && parsed.today) {
+            parsed.today = getLocalTodayIso();
+            return { version: '', data: parsed };
+          }
           return null;
         } catch (err) { return null; }
       }
@@ -1851,6 +1863,9 @@
       }
 
       function applyDataToUI(version, newData, isInitial) {
+        var localToday = getLocalTodayIso();
+        state.lastLocalToday = localToday;
+        if (newData) newData.today = localToday;
         var prevJson = state.data ? JSON.stringify(state.data) : '';
         var nextJson = JSON.stringify(newData);
         var changed = prevJson !== nextJson;
@@ -2033,7 +2048,7 @@
           var iso = ym + '-' + pad(day);
           var dow = i % 7;
           var info = byDay[iso];
-          var isToday = iso === state.data.today;
+          var isToday = iso === getLocalTodayIso();
           var isSelected = iso === state.selectedDate;
 
           var btn = document.createElement('button');
@@ -2339,7 +2354,7 @@
 
       // TAB 4: Budget Settings Tab
       function getCurrentTodayYm() {
-        return (state.data && state.data.today) ? state.data.today.slice(0, 7) : ymKey(state.viewYear, state.viewMonth);
+        return getLocalTodayIso().slice(0, 7);
       }
 
       function syncBudgetEditorValues() {
@@ -2711,8 +2726,8 @@
           badge.textContent = list.length + '건 · 당월 ' + fmtW(curFixedTotal || 0);
         }
         var dateInput = document.getElementById('ftStartDate');
-        if (dateInput && !dateInput.value && state.data && state.data.today) {
-          dateInput.value = state.data.today;
+        if (dateInput && !dateInput.value) {
+          dateInput.value = getLocalTodayIso();
         }
         var wrap = document.getElementById('fixedTemplateList');
         if (!wrap) return;
@@ -2805,7 +2820,7 @@
         state.modalType = type;
         document.getElementById('modalTitle').textContent = type === 'income' ? '수입 입력' : '지출 입력';
         document.getElementById('btnSaveTx').textContent = '저장하기';
-        document.getElementById('fDate').value = state.selectedDate || state.data.today;
+        document.getElementById('fDate').value = state.selectedDate || getLocalTodayIso();
         document.getElementById('fAmount').value = '';
         document.getElementById('fSub').value = '';
         document.getElementById('fDesc').value = '';
@@ -2828,7 +2843,7 @@
         state.modalType = tx.type;
         document.getElementById('modalTitle').textContent = tx.type === 'income' ? '수입 수정' : '지출 수정';
         document.getElementById('btnSaveTx').textContent = '수정 저장';
-        document.getElementById('fDate').value = tx.date || state.selectedDate || state.data.today;
+        document.getElementById('fDate').value = tx.date || state.selectedDate || getLocalTodayIso();
         document.getElementById('fAmount').value = tx.amount ? Number(tx.amount).toLocaleString('ko-KR') : '';
         document.getElementById('fSub').value = tx.subCategory || '';
         document.getElementById('fDesc').value = tx.description || '';
@@ -3022,8 +3037,11 @@
       });
       document.getElementById('btnToday').addEventListener('click', function () {
         if (!state.data) return;
-        state.selectedDate = state.data.today;
-        var p = state.data.today.split('-').map(Number);
+        var todayIso = getLocalTodayIso();
+        state.lastLocalToday = todayIso;
+        state.data.today = todayIso;
+        state.selectedDate = todayIso;
+        var p = todayIso.split('-').map(Number);
         state.viewYear = p[0];
         state.viewMonth = p[1];
         renderAll();
@@ -3624,7 +3642,7 @@
             id: 'ft_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             name: name,
             amount: amt,
-            startDate: startDate || (state.data && state.data.today) || '',
+            startDate: startDate || getLocalTodayIso(),
             cycle: cycle
           });
           document.getElementById('ftName').value = '';
@@ -3680,6 +3698,41 @@
           enqueueOperation({ action: 'addBatch', items: toAdd }, ym + ' 고정비 ' + toAdd.length + '건 반영됨 (동기화 중)');
         });
       }
+
+      function syncLocalDateIfChanged() {
+        var todayIso = getLocalTodayIso();
+        var prevToday = state.lastLocalToday;
+        if (prevToday === todayIso && (!state.data || state.data.today === todayIso)) return;
+        state.lastLocalToday = todayIso;
+        if (!state.data) return;
+
+        var prevDataToday = state.data.today || prevToday;
+        var wasViewingPrevToday = !state.selectedDate || state.selectedDate === prevToday || state.selectedDate === prevDataToday;
+        var prevYm = (prevToday || prevDataToday || '').slice(0, 7);
+        var wasViewingPrevMonth = ymKey(state.viewYear, state.viewMonth) === prevYm;
+
+        state.data.today = todayIso;
+        saveCachedEntry(state.version, state.data);
+
+        var p = todayIso.split('-').map(Number);
+        if (wasViewingPrevToday) {
+          state.selectedDate = todayIso;
+          state.viewYear = p[0];
+          state.viewMonth = p[1];
+        } else if (wasViewingPrevMonth && prevYm !== todayIso.slice(0, 7)) {
+          state.viewYear = p[0];
+          state.viewMonth = p[1];
+        }
+        syncBudgetEditorValues();
+        renderAll();
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') syncLocalDateIfChanged();
+      });
+      window.addEventListener('focus', syncLocalDateIfChanged);
+      window.addEventListener('pageshow', syncLocalDateIfChanged);
+      setInterval(syncLocalDateIfChanged, 60000);
 
       loadConfig();
       loadPendingQueue();
